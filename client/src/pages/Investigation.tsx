@@ -1,0 +1,239 @@
+import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { getGame } from "../services/game.service";
+import type { GameResponse } from "../types/game.types";
+import OverviewTab from "../components/investigation/OverviewTab";
+
+import {
+  Fingerprint,
+  LayoutDashboard,
+  Users,
+  MapPin,
+  NotebookPen,
+  Gavel,
+  LogOut
+} from "lucide-react";
+
+type InvestigationTab =
+  | "overview"
+  | "suspects"
+  | "locations"
+  | "evidence"
+  | "notebook"
+  | "accusation";
+
+const menuItems = [
+  {
+    id: "overview",
+    label: "Overview",
+    icon: LayoutDashboard
+  },
+  {
+    id: "suspects",
+    label: "Suspects",
+    icon: Users
+  },
+  {
+    id: "locations",
+    label: "Locations",
+    icon: MapPin
+  },
+  {
+    id: "evidence",
+    label: "Evidence",
+    icon: Fingerprint
+  },
+  {
+    id: "notebook",
+    label: "Notebook",
+    icon: NotebookPen
+  },
+  {
+    id: "accusation",
+    label: "Final Accusation",
+    icon: Gavel
+  }
+] as const;
+
+function Investigation() {
+  const { gameId } = useParams();
+
+  const [activeTab, setActiveTab] = useState<InvestigationTab>("overview");
+  const [game, setGame] = useState<GameResponse | null>(null);
+
+  const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function loadGame() {
+      try {
+        setLoading(true);
+        setError("");
+
+        if (!gameId) {
+          throw new Error("Game ID is missing");
+        }
+
+        const data = await getGame(gameId);
+
+        setGame(data);
+
+      } catch (error) {
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Failed to load investigation"
+        );
+
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadGame();
+
+  }, [gameId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">
+        LOADING INVESTIGATION...
+      </div>
+    );
+  }
+
+  if (error || !game) {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-red-500 flex flex-col items-center justify-center">
+        <p>{error || "Game not found"}</p>
+
+        <Link to="/" className="mt-6 text-white">
+          Return to Main Menu
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-zinc-950 text-white flex">
+
+      {/* Sidebar */}
+      <aside className="w-64 min-h-screen shrink-0 bg-zinc-900/50 border-r border-zinc-800 flex flex-col">
+
+        {/* Logo */}
+        <div className="p-6 border-b border-zinc-800">
+
+          <div className="flex items-center gap-3">
+
+            <Fingerprint
+              size={28}
+              className="text-red-600"
+            />
+
+            <h1 className="text-2xl font-black">
+              CASE<span className="text-red-600">ZERO</span>
+            </h1>
+
+          </div>
+
+          <p className="text-xs text-zinc-500 mt-3 tracking-widest">
+            INVESTIGATION UNIT
+          </p>
+
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex flex-col gap-2 p-4">
+
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`
+                  flex items-center gap-3 px-4 py-4
+                  text-sm rounded transition-colors
+                  cursor-pointer text-left
+                  ${
+                    activeTab === item.id
+                      ? "bg-red-950/50 text-red-500 border-l-2 border-red-600"
+                      : "text-zinc-400 hover:bg-zinc-800"
+                  }
+                `}
+              >
+                <Icon size={20} />
+                {item.label}
+              </button>
+            );
+          })}
+
+        </nav>
+
+        {/* Exit */}
+        <div className="mt-auto p-4 border-t border-zinc-800">
+
+          <Link
+            to="/"
+            className="flex items-center gap-3 p-4 text-zinc-400 hover:text-red-500"
+          >
+            <LogOut size={20} />
+            Main Menu
+          </Link>
+
+        </div>
+
+      </aside>
+
+      {/* Main content */}
+      <div className="flex-1 min-w-0">
+
+        <header className="border-b border-zinc-800 px-8 py-5 flex justify-between items-center">
+
+          <div>
+
+            <p className="text-xs text-red-500 tracking-widest">
+              CONFIDENTIAL INVESTIGATION
+            </p>
+
+            <p className="text-xs text-zinc-500 mt-2">
+              Game ID: {gameId}
+            </p>
+
+          </div>
+
+          <span className="text-yellow-500 text-xs tracking-widest">
+            {game.status.replace("_", " ").toUpperCase()}
+          </span>
+
+        </header>
+
+        <section className="p-8">
+
+          <h2 className="text-4xl font-black uppercase">
+            {menuItems.find(
+              (item) => item.id === activeTab
+            )?.label}
+          </h2>
+
+          <div className="w-16 h-0.5 bg-red-600 my-6" />
+
+          {activeTab === "overview" ? (
+            <OverviewTab game={game} />
+          ) : (
+            <p className="text-zinc-400">
+              Investigation content will appear here.
+            </p>
+          )}
+
+        </section>
+
+      </div>
+
+    </main>
+  );
+}
+
+export default Investigation;

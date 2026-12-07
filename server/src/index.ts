@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
 import { interrogateSuspect } from "./services/ai.service";
+import gameRoutes from "./routes/game.routes";
 
 dotenv.config();
 
@@ -16,6 +17,8 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+app.use("/api/games", gameRoutes);
 
 app.get("/", (req, res) => {
   res.json({

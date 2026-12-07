@@ -1,49 +1,30 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import MainMenu from "./pages/MainMenu";
+import NewGame from "./pages/NewGame";
+import CaseBriefing from "./pages/CaseBriefing";
+import Investigation from "./pages/Investigation";
 
 function App() {
-  const [message, setMessage] = useState("");
-  const [connected, setConnected] = useState(false);
-
-  useEffect(() => {
-    fetch(import.meta.env.VITE_API_URL)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Request failed");
-        }
-        return res.json();
-      })
-      .then((data) => {
-        setMessage(data.message);
-        setConnected(true);
-      })
-      .catch((error) => {
-        console.error(error);
-        setMessage("Could not connect to backend");
-      });
-  }, []);
-
   return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center">
+    <BrowserRouter>
+      <Routes>
 
-      <h1 className="text-6xl font-bold text-red-600">
-        CaseZero
-      </h1>
+        <Route path="/" element={<MainMenu />} />
 
-      <p className="mt-4 text-xl text-gray-400">
-        Everyone has secrets. Only one is guilty.
-      </p>
+        <Route path="/new-game" element={<NewGame />} />
 
-      <p className="mt-8 text-white">
-        {message || "Connecting..."}
-      </p>
+        <Route
+          path="/game/:gameId/briefing"
+          element={<CaseBriefing />}
+        />
+        <Route
+          path="/game/:gameId/investigation"
+          element={<Investigation />}
+        />
 
-      {connected && (
-        <p className="mt-2 text-green-500">
-          Backend connected successfully
-        </p>
-      )}
-
-    </div>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
