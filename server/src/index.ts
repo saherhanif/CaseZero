@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import { interrogateSuspect } from "./services/ai.service";
 
 dotenv.config();
 
@@ -20,6 +21,30 @@ app.get("/", (req, res) => {
   res.json({
     message: "Welcome to CaseZero API"
   });
+});
+
+app.post("/api/interrogate", async (req, res) => {
+  try {
+    const { question } = req.body;
+
+    if (typeof question !== "string" || !question.trim()) {
+      res.status(400).json({
+        error: "Question is required"
+      });
+      return;
+    }
+
+    const answer = await interrogateSuspect(question);
+
+    res.json({ answer });
+
+  } catch (error) {
+    console.error("AI Error:", error);
+
+    res.status(500).json({
+      error: "Failed to generate AI response"
+    });
+  }
 });
 
 mongoose.connect(MONGO_URI)
