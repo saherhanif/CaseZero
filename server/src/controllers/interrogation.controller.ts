@@ -1,0 +1,227 @@
+import type { Request, Response } from "express";
+import mongoose from "mongoose";
+
+import GameModel from "../models/game.model";
+import CaseModel from "../models/case.model";
+import InterrogationModel from "../models/interrogation.model";
+
+import { generateSuspectResponse } from "../services/ai.service";
+
+export async function interrogate(req: Request, res: Response) {
+  try {
+    const { gameId, suspectId } = req.params;
+    const { question } = req.body;
+
+    // Validate game ID
+    if (
+      typeof gameId !== "string" ||
+      !mongoose.isValidObjectId(gameId)
+    ) {
+      res.status(400).json({
+        message: "Invalid game ID"
+      });
+      return;
+    }
+
+    // Validate suspect ID
+    if (typeof suspectId !== "string") {
+      res.status(400).json({
+        message: "Invalid suspect ID"
+      });
+      return;
+    }
+
+    // Validate question
+    if (
+      typeof question !== "string" ||
+      !question.trim() ||
+      question.length > 1000
+    ) {
+      res.status(400).json({
+        message: "Question must contain 1-1000 characters"
+      });
+      return;
+    }
+
+    // Retrieve the game
+    const game = await GameModel.findById(gameId);
+
+    if (!game) {
+      res.status(404).json({
+        message: "Game not found"
+      });
+      return;
+    }
+
+    // Prevent interrogation after game completion
+    if (game.status !== "in_progress") {
+      res.status(400).json({
+        message: "This investigation has ended"
+      });
+      return;
+    }
+
+    // Retrieve the case
+    const caseData = await CaseModel.findById(game.caseId);
+
+    if (!caseData) {
+      res.status(404).json({
+        message: "Case not found"
+      });
+      return;
+    }
+
+    // Find the selected suspect
+    const suspect = caseData.suspects.find(
+      (suspect) => suspect.id === suspectId
+    );
+
+    if (!suspect) {
+      res.status(404).json({
+        message: "Suspect not found"
+      });
+      return;
+    }
+
+    // Retrieve or create interrogation
+    const interrogation =
+      await InterrogationModel.findOneAndUpdate(
+        { gameId: game._id, suspectId },
+        {
+          $setOnInsert: {
+            gameId: game._id,
+            suspectId
+          }
+        },
+        {
+          upsert: true,
+          new: true,
+          setDefaultsOnInsert: true
+        }
+      );
+
+    const cleanQuestion = question.trim();
+    const questionTime = new Date();
+
+    // Generate the AI response
+    const answer = await generateSuspectResponse(
+      suspect,
+      cleanQuestion,
+      interrogation.messages,
+      interrogation.stressLevel,
+      interrogation.trustLevel
+    );
+
+    // Save both messages
+    const updatedInterrogation =
+      await InterrogationModel.findByIdAndUpdate(
+        interrogation._id,
+        {
+          $push: {
+            messages: {
+              $each: [
+                {
+                  role: "detective",
+                  content: cleanQuestion,
+                  timestamp: questionTime
+                },
+                {
+                  role: "suspect",
+                  content: answer,
+                  timestamp: new Date()
+                }
+              ]
+            }
+          }
+        },
+        { new: true }
+      );
+
+    // Update the game's questioned suspects
+    await GameModel.updateOne(
+      { _id: game._id },
+      {
+        $addToSet: {
+          interrogatedSuspectIds: suspectId
+        }
+      }
+    );
+
+    res.json({
+      suspectId,
+      answer,
+      messages: updatedInterrogation?.messages ?? [],
+      stressLevel: interrogation.stressLevel,
+      trustLevel: interrogation.trustLevel
+    });
+
+  } catch (error) {
+    console.error("Interrogation error:", error);
+
+    res.status(500).json({
+      message: "Failed to interrogate suspect"
+    });
+  }
+}
+
+export async function getInterrogation(
+  req: Request,
+  res: Response
+) {
+  try {
+    const { gameId, suspectId } = req.params;
+
+    if (
+      typeof gameId !== "string" ||
+      !mongoose.isValidObjectId(gameId) ||
+      typeof suspectId !== "string"
+    ) {
+      res.status(400).json({
+        message: "Invalid game or suspect ID"
+      });
+      return;
+    }
+
+    const game = await GameModel.findById(gameId);
+
+    if (!game) {
+      res.status(404).json({
+        message: "Game not found"
+      });
+      return;
+    }
+
+    const caseData = await CaseModel.findById(game.caseId);
+
+    const suspect = caseData?.suspects.find(
+      (suspect) => suspect.id === suspectId
+    );
+
+    if (!suspect) {
+      res.status(404).json({
+        message: "Suspect not found"
+      });
+      return;
+    }
+
+    const interrogation =
+      await InterrogationModel.findOne({
+        gameId,
+        suspectId
+      });
+
+    res.json({
+      suspectId,
+      messages: interrogation?.messages ?? [],
+      stressLevel: interrogation?.stressLevel ?? 20,
+      trustLevel: interrogation?.trustLevel ?? 50
+    });
+
+  } catch (error) {
+    console.error("Get interrogation error:", error);
+
+    res.status(500).json({
+      message: "Failed to retrieve interrogation"
+    });
+  }
+}
