@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getGame } from "../services/game.service";
 import type { GameResponse } from "../types/game.types";
 import OverviewTab from "../components/investigation/OverviewTab";
+import SuspectsTab from "../components/investigation/SuspectsTab";
 
 import {
   Fingerprint,
@@ -220,12 +221,24 @@ function Investigation() {
 
           <div className="w-16 h-0.5 bg-red-600 my-6" />
 
-          {activeTab === "overview" ? (
+          {activeTab === "overview" && (
             <OverviewTab game={game} />
-          ) : (
-            <p className="text-zinc-400">
-              Investigation content will appear here.
-            </p>
+          )}
+
+          {activeTab === "suspects" && (
+            <SuspectsTab
+              game={game}
+              onInterrogate={(suspectId) =>
+                console.log("Interrogating suspect:", suspectId)
+              }
+            />
+          )}
+
+          {activeTab !== "overview" &&
+            activeTab !== "suspects" && (
+              <p className="text-zinc-400">
+                Investigation content will appear here.
+              </p>
           )}
 
         </section>
