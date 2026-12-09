@@ -4,6 +4,7 @@ import { getGame } from "../services/game.service";
 import type { GameResponse } from "../types/game.types";
 import OverviewTab from "../components/investigation/OverviewTab";
 import SuspectsTab from "../components/investigation/SuspectsTab";
+import InterrogationRoom from "../components/investigation/InterrogationRoom";
 
 import {
   Fingerprint,
@@ -58,13 +59,11 @@ const menuItems = [
 
 function Investigation() {
   const { gameId } = useParams();
-
   const [activeTab, setActiveTab] = useState<InvestigationTab>("overview");
   const [game, setGame] = useState<GameResponse | null>(null);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
+  const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadGame() {
@@ -115,6 +114,29 @@ function Investigation() {
       </div>
     );
   }
+  const selectedSuspect = game.case.suspects.find((suspect) => suspect.id === selectedSuspectId);
+
+  function handleSuspectQuestioned(suspectId: string) {
+      setGame((previousGame) => {
+
+        if (!previousGame) return previousGame;
+
+        if (
+          previousGame.interrogatedSuspectIds.includes(suspectId)
+        ) {
+          return previousGame;
+        }
+
+        return {
+          ...previousGame,
+
+          interrogatedSuspectIds: [
+            ...previousGame.interrogatedSuspectIds,
+            suspectId
+          ]
+        };
+      });
+    }
 
   return (
     <main className="min-h-screen bg-zinc-950 text-white flex">
@@ -153,7 +175,10 @@ function Investigation() {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setSelectedSuspectId(null);
+                }}
                 className={`
                   flex items-center gap-3 px-4 py-4
                   text-sm rounded transition-colors
@@ -226,12 +251,24 @@ function Investigation() {
           )}
 
           {activeTab === "suspects" && (
-            <SuspectsTab
-              game={game}
-              onInterrogate={(suspectId) =>
-                console.log("Interrogating suspect:", suspectId)
-              }
-            />
+            selectedSuspect ? (
+
+              <InterrogationRoom
+                key={`${game.gameId}-${selectedSuspect.id}`}
+                gameId={game.gameId}
+                suspect={selectedSuspect}
+                onBack={() => setSelectedSuspectId(null)}
+                onQuestioned={handleSuspectQuestioned}
+              />
+
+            ) : (
+
+              <SuspectsTab
+                game={game}
+                onInterrogate={setSelectedSuspectId}
+              />
+
+            )
           )}
 
           {activeTab !== "overview" &&
