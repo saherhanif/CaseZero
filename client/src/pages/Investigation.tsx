@@ -5,6 +5,7 @@ import type { GameResponse } from "../types/game.types";
 import OverviewTab from "../components/investigation/OverviewTab";
 import SuspectsTab from "../components/investigation/SuspectsTab";
 import InterrogationRoom from "../components/investigation/InterrogationRoom";
+import LocationsTab from "../components/investigation/LocationsTab";
 
 import {
   Fingerprint,
@@ -271,12 +272,22 @@ function Investigation() {
             )
           )}
 
-          {activeTab !== "overview" &&
-            activeTab !== "suspects" && (
-              <p className="text-zinc-400">
-                Investigation content will appear here.
-              </p>
-          )}
+          {activeTab === "locations" && (
+          <LocationsTab
+            game={game}
+            onExplore={(locationId) =>
+              console.log("Exploring location:", locationId)
+            }
+          />
+        )}
+
+        {activeTab !== "overview" &&
+          activeTab !== "suspects" &&
+          activeTab !== "locations" && (
+            <p className="text-zinc-400">
+              Investigation content will appear here.
+            </p>
+        )}
 
         </section>
 
