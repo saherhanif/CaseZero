@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getGame } from "../services/game.service";
 import type { GameResponse } from "../types/game.types";
@@ -6,6 +6,7 @@ import OverviewTab from "../components/investigation/OverviewTab";
 import SuspectsTab from "../components/investigation/SuspectsTab";
 import InterrogationRoom from "../components/investigation/InterrogationRoom";
 import LocationsTab from "../components/investigation/LocationsTab";
+import LocationRoom from "../components/investigation/LocationRoom";
 
 import {
   Fingerprint,
@@ -65,7 +66,25 @@ function Investigation() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(null);
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
 
+  const handleLocationExplored = useCallback(
+    (locationIds: string[]) => {
+
+      setGame((previousGame) => {
+
+        if (!previousGame) return previousGame;
+
+        return {
+          ...previousGame,
+          visitedLocationIds: locationIds
+        };
+
+      });
+
+    },
+    []
+  );
   useEffect(() => {
     async function loadGame() {
       try {
@@ -179,6 +198,7 @@ function Investigation() {
                 onClick={() => {
                   setActiveTab(item.id);
                   setSelectedSuspectId(null);
+                  setSelectedLocationId(null);
                 }}
                 className={`
                   flex items-center gap-3 px-4 py-4
@@ -273,13 +293,25 @@ function Investigation() {
           )}
 
           {activeTab === "locations" && (
-          <LocationsTab
-            game={game}
-            onExplore={(locationId) =>
-              console.log("Exploring location:", locationId)
-            }
-          />
-        )}
+            selectedLocationId ? (
+
+              <LocationRoom
+                key={`${game.gameId}-${selectedLocationId}`}
+                gameId={game.gameId}
+                locationId={selectedLocationId}
+                onBack={() => setSelectedLocationId(null)}
+                onExplored={handleLocationExplored}
+              />
+
+            ) : (
+
+              <LocationsTab
+                game={game}
+                onExplore={setSelectedLocationId}
+              />
+
+            )
+          )}
 
         {activeTab !== "overview" &&
           activeTab !== "suspects" &&
