@@ -9,12 +9,7 @@ interface MenuButtonProps {
   disabled?: boolean;
 }
 
-function MenuButton({
-  label,
-  to = "/",
-  icon: Icon,
-  disabled = false
-}: MenuButtonProps) {
+function MenuButton({ label, to = "/", icon: Icon, disabled = false }: MenuButtonProps) {
   const content = (
     <>
       <Icon size={20} />
@@ -27,18 +22,11 @@ function MenuButton({
     border border-zinc-800 text-left uppercase
     tracking-widest text-sm font-medium
     transition-colors duration-300
-    ${
-      disabled
-        ? "opacity-30 cursor-not-allowed"
-        : "hover:border-red-600 hover:bg-red-950/40"
-    }
+    ${disabled ? "opacity-30 cursor-not-allowed" : "hover:border-red-600 hover:bg-red-950/40"}
   `;
 
   return (
-    <motion.div
-      whileHover={disabled ? {} : { x: 8 }}
-      whileTap={disabled ? {} : { scale: 0.98 }}
-    >
+    <motion.div whileHover={disabled ? {} : { x: 8 }} whileTap={disabled ? {} : { scale: 0.98 }}>
       {disabled ? (
         <button disabled className={className}>
           {content}

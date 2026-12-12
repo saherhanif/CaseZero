@@ -34,25 +34,14 @@ function DifficultyCard({
       className={`
         w-full p-8 border rounded-lg text-center
         bg-zinc-900/50 transition-colors cursor-pointer
-        ${
-          selected
-            ? "border-red-600 bg-red-950/20"
-            : "border-zinc-800 hover:border-zinc-500"
-        }
+        ${selected ? "border-red-600 bg-red-950/20" : "border-zinc-800 hover:border-zinc-500"}
       `}
     >
-      <Icon
-        size={48}
-        className={`mx-auto mb-6 ${color}`}
-      />
+      <Icon size={48} className={`mx-auto mb-6 ${color}`} />
 
-      <h2 className={`text-2xl font-bold ${color}`}>
-        {title}
-      </h2>
+      <h2 className={`text-2xl font-bold ${color}`}>{title}</h2>
 
-      <p className="text-sm text-zinc-400 mt-3">
-        {description}
-      </p>
+      <p className="text-sm text-zinc-400 mt-3">{description}</p>
 
       <div className="border-t border-zinc-800 my-6" />
 

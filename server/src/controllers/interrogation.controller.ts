@@ -13,10 +13,7 @@ export async function interrogate(req: Request, res: Response) {
     const { question } = req.body;
 
     // Validate game ID
-    if (
-      typeof gameId !== "string" ||
-      !mongoose.isValidObjectId(gameId)
-    ) {
+    if (typeof gameId !== "string" || !mongoose.isValidObjectId(gameId)) {
       res.status(400).json({
         message: "Invalid game ID"
       });
@@ -32,11 +29,7 @@ export async function interrogate(req: Request, res: Response) {
     }
 
     // Validate question
-    if (
-      typeof question !== "string" ||
-      !question.trim() ||
-      question.length > 1000
-    ) {
+    if (typeof question !== "string" || !question.trim() || question.length > 1000) {
       res.status(400).json({
         message: "Question must contain 1-1000 characters"
       });
@@ -72,9 +65,7 @@ export async function interrogate(req: Request, res: Response) {
     }
 
     // Find the selected suspect
-    const suspect = caseData.suspects.find(
-      (suspect) => suspect.id === suspectId
-    );
+    const suspect = caseData.suspects.find((suspect) => suspect.id === suspectId);
 
     if (!suspect) {
       res.status(404).json({
@@ -84,21 +75,20 @@ export async function interrogate(req: Request, res: Response) {
     }
 
     // Retrieve or create interrogation
-    const interrogation =
-      await InterrogationModel.findOneAndUpdate(
-        { gameId: game._id, suspectId },
-        {
-          $setOnInsert: {
-            gameId: game._id,
-            suspectId
-          }
-        },
-        {
-          upsert: true,
-          new: true,
-          setDefaultsOnInsert: true
+    const interrogation = await InterrogationModel.findOneAndUpdate(
+      { gameId: game._id, suspectId },
+      {
+        $setOnInsert: {
+          gameId: game._id,
+          suspectId
         }
-      );
+      },
+      {
+        upsert: true,
+        new: true,
+        setDefaultsOnInsert: true
+      }
+    );
 
     const cleanQuestion = question.trim();
     const questionTime = new Date();
@@ -113,29 +103,28 @@ export async function interrogate(req: Request, res: Response) {
     );
 
     // Save both messages
-    const updatedInterrogation =
-      await InterrogationModel.findByIdAndUpdate(
-        interrogation._id,
-        {
-          $push: {
-            messages: {
-              $each: [
-                {
-                  role: "detective",
-                  content: cleanQuestion,
-                  timestamp: questionTime
-                },
-                {
-                  role: "suspect",
-                  content: answer,
-                  timestamp: new Date()
-                }
-              ]
-            }
+    const updatedInterrogation = await InterrogationModel.findByIdAndUpdate(
+      interrogation._id,
+      {
+        $push: {
+          messages: {
+            $each: [
+              {
+                role: "detective",
+                content: cleanQuestion,
+                timestamp: questionTime
+              },
+              {
+                role: "suspect",
+                content: answer,
+                timestamp: new Date()
+              }
+            ]
           }
-        },
-        { new: true }
-      );
+        }
+      },
+      { new: true }
+    );
 
     // Update the game's questioned suspects
     await GameModel.updateOne(
@@ -154,7 +143,6 @@ export async function interrogate(req: Request, res: Response) {
       stressLevel: interrogation.stressLevel,
       trustLevel: interrogation.trustLevel
     });
-
   } catch (error) {
     console.error("Interrogation error:", error);
 
@@ -164,10 +152,7 @@ export async function interrogate(req: Request, res: Response) {
   }
 }
 
-export async function getInterrogation(
-  req: Request,
-  res: Response
-) {
+export async function getInterrogation(req: Request, res: Response) {
   try {
     const { gameId, suspectId } = req.params;
 
@@ -193,9 +178,7 @@ export async function getInterrogation(
 
     const caseData = await CaseModel.findById(game.caseId);
 
-    const suspect = caseData?.suspects.find(
-      (suspect) => suspect.id === suspectId
-    );
+    const suspect = caseData?.suspects.find((suspect) => suspect.id === suspectId);
 
     if (!suspect) {
       res.status(404).json({
@@ -204,11 +187,10 @@ export async function getInterrogation(
       return;
     }
 
-    const interrogation =
-      await InterrogationModel.findOne({
-        gameId,
-        suspectId
-      });
+    const interrogation = await InterrogationModel.findOne({
+      gameId,
+      suspectId
+    });
 
     res.json({
       suspectId,
@@ -216,7 +198,6 @@ export async function getInterrogation(
       stressLevel: interrogation?.stressLevel ?? 20,
       trustLevel: interrogation?.trustLevel ?? 50
     });
-
   } catch (error) {
     console.error("Get interrogation error:", error);
 

@@ -15,9 +15,11 @@ const app = express();
 const PORT = process.env.PORT || 8000;
 const MONGO_URI = process.env.MONGO_URI!;
 
-app.use(cors({
-  origin: "http://localhost:5173"
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173"
+  })
+);
 
 app.use(express.json());
 
@@ -46,7 +48,6 @@ app.post("/api/interrogate", async (req, res) => {
     const answer = await interrogateSuspect(question);
 
     res.json({ answer });
-
   } catch (error) {
     console.error("AI Error:", error);
 
@@ -56,7 +57,8 @@ app.post("/api/interrogate", async (req, res) => {
   }
 });
 
-mongoose.connect(MONGO_URI)
+mongoose
+  .connect(MONGO_URI)
   .then(() => {
     console.log("Connected to MongoDB");
 

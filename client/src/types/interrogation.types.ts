@@ -13,7 +13,6 @@ export interface InterrogationResponse {
   trustLevel: number;
 }
 
-export interface AskQuestionResponse
-  extends InterrogationResponse {
+export interface AskQuestionResponse extends InterrogationResponse {
   answer: string;
 }

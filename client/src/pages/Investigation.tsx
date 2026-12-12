@@ -19,12 +19,7 @@ import {
 } from "lucide-react";
 
 type InvestigationTab =
-  | "overview"
-  | "suspects"
-  | "locations"
-  | "evidence"
-  | "notebook"
-  | "accusation";
+  "overview" | "suspects" | "locations" | "evidence" | "notebook" | "accusation";
 
 const menuItems = [
   {
@@ -68,41 +63,27 @@ function Investigation() {
   const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(null);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
 
-  const handleLocationExplored = useCallback(
-    (locationIds: string[]) => {
+  const handleLocationExplored = useCallback((locationIds: string[]) => {
+    setGame((previousGame) => {
+      if (!previousGame) return previousGame;
 
-      setGame((previousGame) => {
+      return {
+        ...previousGame,
+        visitedLocationIds: locationIds
+      };
+    });
+  }, []);
 
-        if (!previousGame) return previousGame;
+  const handleEvidenceCollected = useCallback((evidenceIds: string[]) => {
+    setGame((previousGame) => {
+      if (!previousGame) return previousGame;
 
-        return {
-          ...previousGame,
-          visitedLocationIds: locationIds
-        };
-
-      });
-
-    },
-    []
-  );
-
-  const handleEvidenceCollected = useCallback(
-    (evidenceIds: string[]) => {
-
-      setGame((previousGame) => {
-
-        if (!previousGame) return previousGame;
-
-        return {
-          ...previousGame,
-          discoveredEvidenceIds: evidenceIds
-        };
-
-      });
-
-    },
-    []
-  );
+      return {
+        ...previousGame,
+        discoveredEvidenceIds: evidenceIds
+      };
+    });
+  }, []);
   useEffect(() => {
     async function loadGame() {
       try {
@@ -116,21 +97,14 @@ function Investigation() {
         const data = await getGame(gameId);
 
         setGame(data);
-
       } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : "Failed to load investigation"
-        );
-
+        setError(error instanceof Error ? error.message : "Failed to load investigation");
       } finally {
         setLoading(false);
       }
     }
 
     loadGame();
-
   }, [gameId]);
 
   if (loading) {
@@ -155,58 +129,40 @@ function Investigation() {
   const selectedSuspect = game.case.suspects.find((suspect) => suspect.id === selectedSuspectId);
 
   function handleSuspectQuestioned(suspectId: string) {
-      setGame((previousGame) => {
+    setGame((previousGame) => {
+      if (!previousGame) return previousGame;
 
-        if (!previousGame) return previousGame;
+      if (previousGame.interrogatedSuspectIds.includes(suspectId)) {
+        return previousGame;
+      }
 
-        if (
-          previousGame.interrogatedSuspectIds.includes(suspectId)
-        ) {
-          return previousGame;
-        }
+      return {
+        ...previousGame,
 
-        return {
-          ...previousGame,
-
-          interrogatedSuspectIds: [
-            ...previousGame.interrogatedSuspectIds,
-            suspectId
-          ]
-        };
-      });
-    }
+        interrogatedSuspectIds: [...previousGame.interrogatedSuspectIds, suspectId]
+      };
+    });
+  }
 
   return (
     <main className="min-h-screen bg-zinc-950 text-white flex">
-
       {/* Sidebar */}
       <aside className="w-64 min-h-screen shrink-0 bg-zinc-900/50 border-r border-zinc-800 flex flex-col">
-
         {/* Logo */}
         <div className="p-6 border-b border-zinc-800">
-
           <div className="flex items-center gap-3">
-
-            <Fingerprint
-              size={28}
-              className="text-red-600"
-            />
+            <Fingerprint size={28} className="text-red-600" />
 
             <h1 className="text-2xl font-black">
               CASE<span className="text-red-600">ZERO</span>
             </h1>
-
           </div>
 
-          <p className="text-xs text-zinc-500 mt-3 tracking-widest">
-            INVESTIGATION UNIT
-          </p>
-
+          <p className="text-xs text-zinc-500 mt-3 tracking-widest">INVESTIGATION UNIT</p>
         </div>
 
         {/* Navigation */}
         <nav className="flex flex-col gap-2 p-4">
-
           {menuItems.map((item) => {
             const Icon = item.icon;
 
@@ -234,64 +190,42 @@ function Investigation() {
               </button>
             );
           })}
-
         </nav>
 
         {/* Exit */}
         <div className="mt-auto p-4 border-t border-zinc-800">
-
-          <Link
-            to="/"
-            className="flex items-center gap-3 p-4 text-zinc-400 hover:text-red-500"
-          >
+          <Link to="/" className="flex items-center gap-3 p-4 text-zinc-400 hover:text-red-500">
             <LogOut size={20} />
             Main Menu
           </Link>
-
         </div>
-
       </aside>
 
       {/* Main content */}
       <div className="flex-1 min-w-0">
-
         <header className="border-b border-zinc-800 px-8 py-5 flex justify-between items-center">
-
           <div>
+            <p className="text-xs text-red-500 tracking-widest">CONFIDENTIAL INVESTIGATION</p>
 
-            <p className="text-xs text-red-500 tracking-widest">
-              CONFIDENTIAL INVESTIGATION
-            </p>
-
-            <p className="text-xs text-zinc-500 mt-2">
-              Game ID: {gameId}
-            </p>
-
+            <p className="text-xs text-zinc-500 mt-2">Game ID: {gameId}</p>
           </div>
 
           <span className="text-yellow-500 text-xs tracking-widest">
             {game.status.replace("_", " ").toUpperCase()}
           </span>
-
         </header>
 
         <section className="p-8">
-
           <h2 className="text-4xl font-black uppercase">
-            {menuItems.find(
-              (item) => item.id === activeTab
-            )?.label}
+            {menuItems.find((item) => item.id === activeTab)?.label}
           </h2>
 
           <div className="w-16 h-0.5 bg-red-600 my-6" />
 
-          {activeTab === "overview" && (
-            <OverviewTab game={game} />
-          )}
+          {activeTab === "overview" && <OverviewTab game={game} />}
 
-          {activeTab === "suspects" && (
-            selectedSuspect ? (
-
+          {activeTab === "suspects" &&
+            (selectedSuspect ? (
               <InterrogationRoom
                 key={`${game.gameId}-${selectedSuspect.id}`}
                 gameId={game.gameId}
@@ -299,20 +233,12 @@ function Investigation() {
                 onBack={() => setSelectedSuspectId(null)}
                 onQuestioned={handleSuspectQuestioned}
               />
-
             ) : (
+              <SuspectsTab game={game} onInterrogate={setSelectedSuspectId} />
+            ))}
 
-              <SuspectsTab
-                game={game}
-                onInterrogate={setSelectedSuspectId}
-              />
-
-            )
-          )}
-
-          {activeTab === "locations" && (
-            selectedLocationId ? (
-
+          {activeTab === "locations" &&
+            (selectedLocationId ? (
               <LocationRoom
                 key={`${game.gameId}-${selectedLocationId}`}
                 gameId={game.gameId}
@@ -321,29 +247,15 @@ function Investigation() {
                 onExplored={handleLocationExplored}
                 onEvidenceCollected={handleEvidenceCollected}
               />
-
             ) : (
+              <LocationsTab game={game} onExplore={setSelectedLocationId} />
+            ))}
 
-              <LocationsTab
-                game={game}
-                onExplore={setSelectedLocationId}
-              />
-
-            )
+          {activeTab !== "overview" && activeTab !== "suspects" && activeTab !== "locations" && (
+            <p className="text-zinc-400">Investigation content will appear here.</p>
           )}
-
-        {activeTab !== "overview" &&
-          activeTab !== "suspects" &&
-          activeTab !== "locations" && (
-            <p className="text-zinc-400">
-              Investigation content will appear here.
-            </p>
-        )}
-
         </section>
-
       </div>
-
     </main>
   );
 }

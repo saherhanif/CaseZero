@@ -38,7 +38,6 @@ export async function generateSuspectResponse(
   stressLevel: number,
   trustLevel: number
 ): Promise<string> {
-
   const openai = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY
   });
@@ -64,7 +63,7 @@ export async function generateSuspectResponse(
     ${suspect.secret}
 
     KNOWN INFORMATION:
-    ${suspect.knowledge.map(fact => `- ${fact}`).join("\n")}
+    ${suspect.knowledge.map((fact) => `- ${fact}`).join("\n")}
 
     CURRENT EMOTIONAL STATE:
     Stress level: ${stressLevel}/100
@@ -86,10 +85,8 @@ export async function generateSuspectResponse(
     - Return only the character's spoken dialogue.
   `;
 
-  const conversation = history.slice(-20).map(message => ({
-    role: message.role === "detective"
-      ? "user" as const
-      : "assistant" as const,
+  const conversation = history.slice(-20).map((message) => ({
+    role: message.role === "detective" ? ("user" as const) : ("assistant" as const),
 
     content: message.content
   }));

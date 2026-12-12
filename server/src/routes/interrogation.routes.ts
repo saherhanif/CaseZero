@@ -1,9 +1,6 @@
 import { Router } from "express";
 
-import {
-  interrogate,
-  getInterrogation
-} from "../controllers/interrogation.controller";
+import { interrogate, getInterrogation } from "../controllers/interrogation.controller";
 
 const router = Router();
 

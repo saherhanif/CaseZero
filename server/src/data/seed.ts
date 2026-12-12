@@ -29,7 +29,6 @@ async function seedDatabase() {
 
       console.log("The Midnight Murder added successfully");
     }
-
   } catch (error) {
     console.error("Seeding failed:", error);
     process.exitCode = 1;

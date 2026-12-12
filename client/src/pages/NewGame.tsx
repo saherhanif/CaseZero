@@ -3,19 +3,19 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 import { startGame } from "../services/game.service";
 
-import {Shield, Fingerprint, Skull, ArrowLeft, ArrowRight} from "lucide-react";
+import { Shield, Fingerprint, Skull, ArrowLeft, ArrowRight } from "lucide-react";
 
 import DifficultyCard from "../components/DifficultyCard";
 import type { Difficulty } from "../types/game.types";
 
 function NewGame() {
-    const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    async function handleStartGame() {
+  async function handleStartGame() {
     if (loading) return;
 
     try {
@@ -25,14 +25,8 @@ function NewGame() {
       const game = await startGame(difficulty);
 
       navigate(`/game/${game.gameId}/briefing`);
-
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong"
-      );
-
+      setError(error instanceof Error ? error.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -40,7 +34,6 @@ function NewGame() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-white px-8 py-10">
-
       <Link
         to="/"
         className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition"
@@ -55,25 +48,19 @@ function NewGame() {
         transition={{ duration: 0.6 }}
         className="max-w-6xl mx-auto mt-16"
       >
-
         {/* Header */}
         <div className="text-center mb-12">
           <p className="text-red-600 text-xs tracking-[0.3em] uppercase">
             Criminal Investigation Division
           </p>
 
-          <h1 className="text-4xl md:text-5xl font-black mt-4">
-            NEW INVESTIGATION
-          </h1>
+          <h1 className="text-4xl md:text-5xl font-black mt-4">NEW INVESTIGATION</h1>
 
-          <p className="text-zinc-400 mt-4">
-            Choose your investigation difficulty.
-          </p>
+          <p className="text-zinc-400 mt-4">Choose your investigation difficulty.</p>
         </div>
 
         {/* Difficulty selection */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-
           <DifficultyCard
             title="ROOKIE"
             description="Every detective starts somewhere."
@@ -109,38 +96,28 @@ function NewGame() {
             selected={difficulty === "hard"}
             onClick={() => setDifficulty("hard")}
           />
-
         </div>
 
         {/* Start button */}
         <div className="flex flex-col items-center mt-12">
-
-        <motion.button
-          whileHover={loading ? {} : { scale: 1.03 }}
-          whileTap={loading ? {} : { scale: 0.97 }}
-          onClick={handleStartGame}
-          disabled={loading}
-          className="flex items-center gap-4 bg-red-700
+          <motion.button
+            whileHover={loading ? {} : { scale: 1.03 }}
+            whileTap={loading ? {} : { scale: 0.97 }}
+            onClick={handleStartGame}
+            disabled={loading}
+            className="flex items-center gap-4 bg-red-700
             hover:bg-red-600 px-10 py-4 font-bold
             tracking-widest cursor-pointer
             disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {loading
-            ? "INITIALIZING INVESTIGATION..."
-            : "BEGIN INVESTIGATION"}
+          >
+            {loading ? "INITIALIZING INVESTIGATION..." : "BEGIN INVESTIGATION"}
 
-          {!loading && <ArrowRight size={20} />}
-        </motion.button>
+            {!loading && <ArrowRight size={20} />}
+          </motion.button>
 
-        {error && (
-          <p className="text-red-500 mt-4 text-sm">
-            {error}
-          </p>
-        )}
-
-      </div>
+          {error && <p className="text-red-500 mt-4 text-sm">{error}</p>}
+        </div>
       </motion.div>
-
     </main>
   );
 }

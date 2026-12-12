@@ -1,7 +1,6 @@
 import type { Types } from "mongoose";
 
-export type GameStatus = 
-  "in_progress" | "solved" | "failed";
+export type GameStatus = "in_progress" | "solved" | "failed";
 
 export interface Accusation {
   suspectId: string;

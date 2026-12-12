@@ -1,9 +1,6 @@
 import { Router } from "express";
 
-import {
-  startGame,
-  getGame
-} from "../controllers/game.controller";
+import { startGame, getGame } from "../controllers/game.controller";
 
 const router = Router();
 

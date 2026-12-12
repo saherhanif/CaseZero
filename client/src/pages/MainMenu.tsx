@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import {Fingerprint, Play, FolderOpen, History, Settings} from "lucide-react";
+import { Fingerprint, Play, FolderOpen, History, Settings } from "lucide-react";
 
 import MenuButton from "../components/MenuButton";
 
@@ -21,7 +21,6 @@ function MainMenu() {
         transition={{ duration: 1 }}
         className="relative z-10 min-h-screen flex flex-col justify-center px-8 md:px-24"
       >
-
         <div className="flex items-center gap-3 text-red-600 mb-6">
           <Fingerprint size={25} />
 
@@ -42,31 +41,13 @@ function MainMenu() {
 
         {/* Menu buttons */}
         <div className="flex flex-col gap-3 w-full max-w-xs">
+          <MenuButton label="New Investigation" icon={Play} to="/new-game" />
 
-          <MenuButton
-            label="New Investigation"
-            icon={Play}
-            to="/new-game"
-          />
+          <MenuButton label="Continue Investigation" icon={FolderOpen} disabled />
 
-          <MenuButton
-            label="Continue Investigation"
-            icon={FolderOpen}
-            disabled
-          />
+          <MenuButton label="Case Archives" icon={History} disabled />
 
-          <MenuButton
-            label="Case Archives"
-            icon={History}
-            disabled
-          />
-
-          <MenuButton
-            label="Settings"
-            icon={Settings}
-            disabled
-          />
-
+          <MenuButton label="Settings" icon={Settings} disabled />
         </div>
       </motion.div>
 
@@ -75,7 +56,6 @@ function MainMenu() {
         <span>CASEZERO © 2026</span>
         <span>VERSION 0.1.0</span>
       </footer>
-
     </main>
   );
 }

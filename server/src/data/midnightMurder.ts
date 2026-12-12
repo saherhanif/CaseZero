@@ -58,10 +58,7 @@ export const midnightMurder: Case = {
       personality: "Impulsive, impatient and resentful.",
       alibi: "He was making a phone call in the garden.",
       secret: "He has significant personal debts.",
-      knowledge: [
-        "Richard removed him from the will.",
-        "He heard Richard arguing with Daniel."
-      ]
+      knowledge: ["Richard removed him from the will.", "He heard Richard arguing with Daniel."]
     },
     {
       id: "s4",
@@ -193,14 +190,16 @@ export const midnightMurder: Case = {
     {
       id: "e9",
       name: "Draft Email",
-      description: "An unsent email from Richard stating his intention to report Daniel's financial misconduct.",
+      description:
+        "An unsent email from Richard stating his intention to report Daniel's financial misconduct.",
       locationId: "l1",
       significance: "Confirms Richard's intention to expose Daniel."
     },
     {
       id: "e10",
       name: "Recorded Confession",
-      description: "An authenticated recording in which Daniel admits responsibility for Richard's death.",
+      description:
+        "An authenticated recording in which Daniel admits responsibility for Richard's death.",
       locationId: "l7",
       significance: "Directly establishes Daniel's guilt."
     }
@@ -209,8 +208,7 @@ export const midnightMurder: Case = {
   solution: {
     culpritId: "s2",
 
-    motive:
-      "Prevent Richard from exposing his financial misconduct.",
+    motive: "Prevent Richard from exposing his financial misconduct.",
 
     explanation:
       "Daniel was responsible for Richard's death. The financial report and draft email establish his motive, the security footage disproves his alibi, and the recorded confession establishes his guilt. The other suspects were hiding unrelated personal secrets.",

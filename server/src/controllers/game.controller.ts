@@ -28,9 +28,7 @@ export async function startGame(req: Request, res: Response) {
 
     const game = await GameModel.create({
       caseId: selectedCase._id,
-      hintsRemaining:
-        difficulty === "easy" ? -1 :
-        difficulty === "medium" ? 3 : 0
+      hintsRemaining: difficulty === "easy" ? -1 : difficulty === "medium" ? 3 : 0
     });
 
     res.status(201).json({
@@ -40,7 +38,6 @@ export async function startGame(req: Request, res: Response) {
       title: selectedCase.title,
       difficulty: selectedCase.difficulty
     });
-
   } catch (error) {
     console.error("Start game error:", error);
 
@@ -54,10 +51,7 @@ export async function getGame(req: Request, res: Response) {
   try {
     const { gameId } = req.params;
 
-    if (
-      typeof gameId !== "string" ||
-      !mongoose.isValidObjectId(gameId)
-    ) {
+    if (typeof gameId !== "string" || !mongoose.isValidObjectId(gameId)) {
       res.status(400).json({
         message: "Invalid game ID"
       });
@@ -114,7 +108,6 @@ export async function getGame(req: Request, res: Response) {
         totalEvidence: caseData.evidence.length
       }
     });
-
   } catch (error) {
     console.error("Get game error:", error);
 

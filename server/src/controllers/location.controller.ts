@@ -4,10 +4,7 @@ import mongoose from "mongoose";
 import GameModel from "../models/game.model";
 import CaseModel from "../models/case.model";
 
-export async function exploreLocation(
-  req: Request,
-  res: Response
-) {
+export async function exploreLocation(req: Request, res: Response) {
   try {
     const { gameId, locationId } = req.params;
 
@@ -42,9 +39,7 @@ export async function exploreLocation(
     }
 
     // Retrieve case
-    const caseData = await CaseModel.findById(
-      game.caseId
-    );
+    const caseData = await CaseModel.findById(game.caseId);
 
     if (!caseData) {
       res.status(404).json({
@@ -54,9 +49,7 @@ export async function exploreLocation(
     }
 
     // Find selected location
-    const location = caseData.locations.find(
-      (location) => location.id === locationId
-    );
+    const location = caseData.locations.find((location) => location.id === locationId);
 
     if (!location) {
       res.status(404).json({
@@ -104,15 +97,11 @@ export async function exploreLocation(
 
         name: evidence.name,
 
-        collected:
-          updatedGame.discoveredEvidenceIds.includes(
-            evidence.id
-          )
+        collected: updatedGame.discoveredEvidenceIds.includes(evidence.id)
       })),
 
       visitedLocationIds: updatedGame.visitedLocationIds
     });
-
   } catch (error) {
     console.error("Explore location error:", error);
 
