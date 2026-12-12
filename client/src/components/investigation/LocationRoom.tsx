@@ -1,39 +1,29 @@
 import { useEffect, useState } from "react";
-
-import {
-  ArrowLeft,
-  MapPin,
-  Search,
-  Fingerprint,
-  CheckCircle,
-  LoaderCircle
-} from "lucide-react";
-
+import {ArrowLeft, MapPin, Search, Fingerprint, CheckCircle, LoaderCircle} from "lucide-react";
 import { exploreLocation } from "../../services/location.service";
-
-import type {
-  ExploreLocationResponse
-} from "../../types/location.types";
+import type {ExploreLocationResponse} from "../../types/location.types";
+import { collectEvidence } from "../../services/evidence.service";
 
 interface LocationRoomProps {
   gameId: string;
   locationId: string;
   onBack: () => void;
   onExplored: (locationIds: string[]) => void;
+  onEvidenceCollected: (evidenceIds: string[]) => void;
 }
 
 function LocationRoom({
   gameId,
   locationId,
   onBack,
-  onExplored
+  onExplored,
+  onEvidenceCollected
 }: LocationRoomProps) {
 
-  const [locationData, setLocationData] =
-    useState<ExploreLocationResponse | null>(null);
-
+  const [locationData, setLocationData] = useState<ExploreLocationResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [collectingId, setCollectingId] = useState<string | null>(null);
 
   // Retrieve location information
   useEffect(() => {
@@ -76,6 +66,52 @@ function LocationRoom({
     };
 
   }, [gameId, locationId, onExplored]);
+
+  async function handleCollectEvidence(evidenceId: string) {
+
+      if (collectingId) return;
+
+      try {
+        setCollectingId(evidenceId);
+        setError("");
+
+        const data = await collectEvidence(
+          gameId,
+          evidenceId
+        );
+
+        // Update the current location's evidence status
+        setLocationData((previousData) => {
+
+          if (!previousData) return previousData;
+
+          return {
+            ...previousData,
+
+            evidence: previousData.evidence.map((item) => ({
+              ...item,
+
+              collected:
+                data.discoveredEvidenceIds.includes(item.id)
+            }))
+          };
+        });
+
+        // Update the parent's investigation progress
+        onEvidenceCollected(data.discoveredEvidenceIds);
+
+      } catch (error) {
+
+        setError(
+          error instanceof Error
+            ? error.message
+            : "Failed to collect evidence"
+        );
+
+      } finally {
+        setCollectingId(null);
+      }
+    }
 
   return (
     <div className="space-y-6">
@@ -230,34 +266,41 @@ function LocationRoom({
                   </h4>
 
                   <button
-                    disabled={item.collected}
-                    onClick={() =>
-                      console.log(
-                        "Collecting evidence:",
-                        item.id
-                      )
-                    }
-                    className="mt-6 w-full flex
-                      items-center justify-center gap-2
-                      border border-red-900
-                      bg-red-950/20 hover:bg-red-950/60
-                      text-red-500 py-3 rounded
-                      cursor-pointer transition-colors
-                      disabled:opacity-40
-                      disabled:cursor-not-allowed"
-                  >
+                      disabled={item.collected || collectingId !== null}
 
-                    {item.collected ? (
-                      <CheckCircle size={18} />
-                    ) : (
-                      <Search size={18} />
-                    )}
+                      onClick={() => handleCollectEvidence(item.id)}
 
-                    {item.collected
-                      ? "COLLECTED"
-                      : "COLLECT EVIDENCE"}
+                      className={`mt-6 w-full flex
+                        items-center justify-center gap-2
+                        border py-3 rounded
+                        cursor-pointer transition-colors
+                        disabled:cursor-not-allowed
+                        ${
+                          item.collected
+                            ? "border-green-900 bg-green-950/20 text-green-500"
+                            : "border-red-900 bg-red-950/20 hover:bg-red-950/60 text-red-500"
+                        }
+                      `}
+                    >
 
-                  </button>
+                      {collectingId === item.id ? (
+                        <LoaderCircle
+                          size={18}
+                          className="animate-spin"
+                        />
+                      ) : item.collected ? (
+                        <CheckCircle size={18} />
+                      ) : (
+                        <Search size={18} />
+                      )}
+
+                      {collectingId === item.id
+                        ? "COLLECTING..."
+                        : item.collected
+                          ? "COLLECTED"
+                          : "COLLECT EVIDENCE"}
+
+                    </button>
 
                 </article>
 

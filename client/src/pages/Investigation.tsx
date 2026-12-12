@@ -85,6 +85,24 @@ function Investigation() {
     },
     []
   );
+
+  const handleEvidenceCollected = useCallback(
+    (evidenceIds: string[]) => {
+
+      setGame((previousGame) => {
+
+        if (!previousGame) return previousGame;
+
+        return {
+          ...previousGame,
+          discoveredEvidenceIds: evidenceIds
+        };
+
+      });
+
+    },
+    []
+  );
   useEffect(() => {
     async function loadGame() {
       try {
@@ -301,6 +319,7 @@ function Investigation() {
                 locationId={selectedLocationId}
                 onBack={() => setSelectedLocationId(null)}
                 onExplored={handleLocationExplored}
+                onEvidenceCollected={handleEvidenceCollected}
               />
 
             ) : (
