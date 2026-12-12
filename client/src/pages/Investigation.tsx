@@ -7,6 +7,7 @@ import SuspectsTab from "../components/investigation/SuspectsTab";
 import InterrogationRoom from "../components/investigation/InterrogationRoom";
 import LocationsTab from "../components/investigation/LocationsTab";
 import LocationRoom from "../components/investigation/LocationRoom";
+import EvidenceTab from "../components/investigation/EvidenceTab";
 
 import {
   Fingerprint,
@@ -251,9 +252,14 @@ function Investigation() {
               <LocationsTab game={game} onExplore={setSelectedLocationId} />
             ))}
 
-          {activeTab !== "overview" && activeTab !== "suspects" && activeTab !== "locations" && (
-            <p className="text-zinc-400">Investigation content will appear here.</p>
-          )}
+          {activeTab === "evidence" && <EvidenceTab game={game} />}
+
+          {activeTab !== "overview" &&
+            activeTab !== "suspects" &&
+            activeTab !== "locations" &&
+            activeTab !== "evidence" && (
+              <p className="text-zinc-400">Investigation content will appear here.</p>
+            )}
         </section>
       </div>
     </main>
