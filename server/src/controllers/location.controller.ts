@@ -9,11 +9,7 @@ export async function exploreLocation(req: Request, res: Response) {
     const { gameId, locationId } = req.params;
 
     // Validate IDs
-    if (
-      typeof gameId !== "string" ||
-      !mongoose.isValidObjectId(gameId) ||
-      typeof locationId !== "string"
-    ) {
+    if (typeof gameId !== "string" || !mongoose.isValidObjectId(gameId) || typeof locationId !== "string") {
       res.status(400).json({
         message: "Invalid game or location ID"
       });
@@ -59,9 +55,7 @@ export async function exploreLocation(req: Request, res: Response) {
     }
 
     // Find evidence available in this location
-    const locationEvidence = caseData.evidence.filter(
-      (evidence) => evidence.locationId === locationId
-    );
+    const locationEvidence = caseData.evidence.filter((evidence) => evidence.locationId === locationId);
 
     // Mark location as visited
     const updatedGame = await GameModel.findOneAndUpdate(

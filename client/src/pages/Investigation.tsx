@@ -9,18 +9,9 @@ import LocationsTab from "../components/investigation/LocationsTab";
 import LocationRoom from "../components/investigation/LocationRoom";
 import EvidenceTab from "../components/investigation/EvidenceTab";
 
-import {
-  Fingerprint,
-  LayoutDashboard,
-  Users,
-  MapPin,
-  NotebookPen,
-  Gavel,
-  LogOut
-} from "lucide-react";
+import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut } from "lucide-react";
 
-type InvestigationTab =
-  "overview" | "suspects" | "locations" | "evidence" | "notebook" | "accusation";
+type InvestigationTab = "overview" | "suspects" | "locations" | "evidence" | "notebook" | "accusation";
 
 const menuItems = [
   {
@@ -109,11 +100,7 @@ function Investigation() {
   }, [gameId]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">
-        LOADING INVESTIGATION...
-      </div>
-    );
+    return <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">LOADING INVESTIGATION...</div>;
   }
 
   if (error || !game) {
@@ -179,13 +166,8 @@ function Investigation() {
                   flex items-center gap-3 px-4 py-4
                   text-sm rounded transition-colors
                   cursor-pointer text-left
-                  ${
-                    activeTab === item.id
-                      ? "bg-red-950/50 text-red-500 border-l-2 border-red-600"
-                      : "text-zinc-400 hover:bg-zinc-800"
-                  }
-                `}
-              >
+                  ${activeTab === item.id ? "bg-red-950/50 text-red-500 border-l-2 border-red-600" : "text-zinc-400 hover:bg-zinc-800"}
+                `}>
                 <Icon size={20} />
                 {item.label}
               </button>
@@ -211,15 +193,11 @@ function Investigation() {
             <p className="text-xs text-zinc-500 mt-2">Game ID: {gameId}</p>
           </div>
 
-          <span className="text-yellow-500 text-xs tracking-widest">
-            {game.status.replace("_", " ").toUpperCase()}
-          </span>
+          <span className="text-yellow-500 text-xs tracking-widest">{game.status.replace("_", " ").toUpperCase()}</span>
         </header>
 
         <section className="p-8">
-          <h2 className="text-4xl font-black uppercase">
-            {menuItems.find((item) => item.id === activeTab)?.label}
-          </h2>
+          <h2 className="text-4xl font-black uppercase">{menuItems.find((item) => item.id === activeTab)?.label}</h2>
 
           <div className="w-16 h-0.5 bg-red-600 my-6" />
 
@@ -254,12 +232,9 @@ function Investigation() {
 
           {activeTab === "evidence" && <EvidenceTab game={game} />}
 
-          {activeTab !== "overview" &&
-            activeTab !== "suspects" &&
-            activeTab !== "locations" &&
-            activeTab !== "evidence" && (
-              <p className="text-zinc-400">Investigation content will appear here.</p>
-            )}
+          {activeTab !== "overview" && activeTab !== "suspects" && activeTab !== "locations" && activeTab !== "evidence" && (
+            <p className="text-zinc-400">Investigation content will appear here.</p>
+          )}
         </section>
       </div>
     </main>

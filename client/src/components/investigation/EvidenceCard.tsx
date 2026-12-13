@@ -15,13 +15,10 @@ function EvidenceCard({ evidence, locationName }: EvidenceCardProps) {
       animate={{ opacity: 1, y: 0 }}
       className="bg-zinc-900/50 border border-zinc-800
         hover:border-red-900 rounded-lg p-6
-        flex flex-col transition-colors"
-    >
+        flex flex-col transition-colors">
       {/* Evidence header */}
       <div className="flex items-center justify-between mb-5">
-        <span className="text-xs text-zinc-500 tracking-widest">
-          EVIDENCE #{evidence.id.replace("e", "").padStart(2, "0")}
-        </span>
+        <span className="text-xs text-zinc-500 tracking-widest">EVIDENCE #{evidence.id.replace("e", "").padStart(2, "0")}</span>
 
         <div className="flex items-center gap-2 text-green-500">
           <CheckCircle size={14} />
@@ -33,8 +30,7 @@ function EvidenceCard({ evidence, locationName }: EvidenceCardProps) {
       {/* Evidence artwork placeholder */}
       <div
         className="h-40 bg-zinc-800/50 rounded-lg
-        flex items-center justify-center mb-6"
-      >
+        flex items-center justify-center mb-6">
         <Fingerprint size={64} strokeWidth={1} className="text-red-500" />
       </div>
 

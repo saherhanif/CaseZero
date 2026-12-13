@@ -2,10 +2,7 @@ import type { CollectEvidenceResponse, EvidenceInventoryResponse } from "../type
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export async function collectEvidence(
-  gameId: string,
-  evidenceId: string
-): Promise<CollectEvidenceResponse> {
+export async function collectEvidence(gameId: string, evidenceId: string): Promise<CollectEvidenceResponse> {
   const response = await fetch(`${API_URL}/api/evidence/${gameId}/${evidenceId}/collect`, {
     method: "POST"
   });

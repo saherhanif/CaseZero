@@ -13,17 +13,7 @@ interface DifficultyCardProps {
   onClick: () => void;
 }
 
-function DifficultyCard({
-  title,
-  description,
-  icon: Icon,
-  color,
-  suspects,
-  evidence,
-  hints,
-  selected,
-  onClick
-}: DifficultyCardProps) {
+function DifficultyCard({ title, description, icon: Icon, color, suspects, evidence, hints, selected, onClick }: DifficultyCardProps) {
   return (
     <motion.button
       type="button"
@@ -35,8 +25,7 @@ function DifficultyCard({
         w-full p-8 border rounded-lg text-center
         bg-zinc-900/50 transition-colors cursor-pointer
         ${selected ? "border-red-600 bg-red-950/20" : "border-zinc-800 hover:border-zinc-500"}
-      `}
-    >
+      `}>
       <Icon size={48} className={`mx-auto mb-6 ${color}`} />
 
       <h2 className={`text-2xl font-bold ${color}`}>{title}</h2>
@@ -51,9 +40,7 @@ function DifficultyCard({
         <p>Hints: {hints}</p>
       </div>
 
-      <div className="mt-6 text-xs uppercase tracking-widest">
-        {selected ? "Selected" : "Select Difficulty"}
-      </div>
+      <div className="mt-6 text-xs uppercase tracking-widest">{selected ? "Selected" : "Select Difficulty"}</div>
     </motion.button>
   );
 }

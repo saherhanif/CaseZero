@@ -13,14 +13,10 @@ function LocationsTab({ game, onExplore }: LocationsTabProps) {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <p className="text-zinc-400">
-          Explore the available locations and uncover hidden evidence.
-        </p>
+        <p className="text-zinc-400">Explore the available locations and uncover hidden evidence.</p>
 
         <div className="flex justify-between mt-6">
-          <p className="text-red-500 text-xs tracking-widest">
-            {locations.length} INVESTIGATION LOCATIONS
-          </p>
+          <p className="text-red-500 text-xs tracking-widest">{locations.length} INVESTIGATION LOCATIONS</p>
 
           <p className="text-zinc-400 text-sm">
             {game.visitedLocationIds.length}/{locations.length} Explored
@@ -31,8 +27,7 @@ function LocationsTab({ game, onExplore }: LocationsTabProps) {
       {/* Location cards */}
       <div
         className="grid grid-cols-1 lg:grid-cols-2
-        2xl:grid-cols-3 gap-6"
-      >
+        2xl:grid-cols-3 gap-6">
         {locations.map((location) => (
           <LocationCard
             key={location.id}

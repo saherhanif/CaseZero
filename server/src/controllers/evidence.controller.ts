@@ -9,11 +9,7 @@ export async function collectEvidence(req: Request, res: Response) {
     const { gameId, evidenceId } = req.params;
 
     // Validate IDs
-    if (
-      typeof gameId !== "string" ||
-      !mongoose.isValidObjectId(gameId) ||
-      typeof evidenceId !== "string"
-    ) {
+    if (typeof gameId !== "string" || !mongoose.isValidObjectId(gameId) || typeof evidenceId !== "string") {
       res.status(400).json({
         message: "Invalid game or evidence ID"
       });

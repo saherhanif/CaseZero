@@ -10,9 +10,7 @@ interface OverviewTabProps {
 function OverviewTab({ game }: OverviewTabProps) {
   const caseData = game.case;
 
-  const progress = Math.round(
-    (game.discoveredEvidenceIds.length / Math.max(caseData.totalEvidence, 1)) * 100
-  );
+  const progress = Math.round((game.discoveredEvidenceIds.length / Math.max(caseData.totalEvidence, 1)) * 100);
 
   return (
     <div className="space-y-8">
@@ -27,29 +25,13 @@ function OverviewTab({ game }: OverviewTabProps) {
 
       {/* Statistics */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatCard
-          label="Suspects Questioned"
-          value={`${game.interrogatedSuspectIds.length}/${caseData.suspects.length}`}
-          icon={Users}
-        />
+        <StatCard label="Suspects Questioned" value={`${game.interrogatedSuspectIds.length}/${caseData.suspects.length}`} icon={Users} />
 
-        <StatCard
-          label="Evidence Collected"
-          value={`${game.discoveredEvidenceIds.length}/${caseData.totalEvidence}`}
-          icon={Fingerprint}
-        />
+        <StatCard label="Evidence Collected" value={`${game.discoveredEvidenceIds.length}/${caseData.totalEvidence}`} icon={Fingerprint} />
 
-        <StatCard
-          label="Locations Explored"
-          value={`${game.visitedLocationIds.length}/${caseData.locations.length}`}
-          icon={MapPin}
-        />
+        <StatCard label="Locations Explored" value={`${game.visitedLocationIds.length}/${caseData.locations.length}`} icon={MapPin} />
 
-        <StatCard
-          label="Hints Remaining"
-          value={game.hintsRemaining === -1 ? "Unlimited" : game.hintsRemaining}
-          icon={Lightbulb}
-        />
+        <StatCard label="Hints Remaining" value={game.hintsRemaining === -1 ? "Unlimited" : game.hintsRemaining} icon={Lightbulb} />
       </div>
 
       {/* Evidence progress */}
@@ -61,10 +43,7 @@ function OverviewTab({ game }: OverviewTabProps) {
         </div>
 
         <div className="h-2 bg-zinc-800 rounded-full mt-5 overflow-hidden">
-          <div
-            className="h-full bg-red-600 transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
+          <div className="h-full bg-red-600 transition-all duration-500" style={{ width: `${progress}%` }} />
         </div>
       </section>
 
@@ -85,10 +64,7 @@ function OverviewTab({ game }: OverviewTabProps) {
           <h3 className="text-sm tracking-widest">CURRENT OBJECTIVE</h3>
         </div>
 
-        <p className="text-zinc-300 mt-4">
-          Question the suspects, explore the available locations and collect evidence to identify
-          the culprit.
-        </p>
+        <p className="text-zinc-300 mt-4">Question the suspects, explore the available locations and collect evidence to identify the culprit.</p>
       </section>
     </div>
   );

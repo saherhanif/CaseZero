@@ -34,25 +34,15 @@ function NewGame() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-white px-8 py-10">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition"
-      >
+      <Link to="/" className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition">
         <ArrowLeft size={18} />
         Back to Main Menu
       </Link>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-6xl mx-auto mt-16"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-6xl mx-auto mt-16">
         {/* Header */}
         <div className="text-center mb-12">
-          <p className="text-red-600 text-xs tracking-[0.3em] uppercase">
-            Criminal Investigation Division
-          </p>
+          <p className="text-red-600 text-xs tracking-[0.3em] uppercase">Criminal Investigation Division</p>
 
           <h1 className="text-4xl md:text-5xl font-black mt-4">NEW INVESTIGATION</h1>
 
@@ -108,8 +98,7 @@ function NewGame() {
             className="flex items-center gap-4 bg-red-700
             hover:bg-red-600 px-10 py-4 font-bold
             tracking-widest cursor-pointer
-            disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+            disabled:opacity-50 disabled:cursor-not-allowed">
             {loading ? "INITIALIZING INVESTIGATION..." : "BEGIN INVESTIGATION"}
 
             {!loading && <ArrowRight size={20} />}

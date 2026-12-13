@@ -55,8 +55,7 @@ function EvidenceTab({ game }: EvidenceTabProps) {
     return (
       <div
         className="flex flex-col items-center
-        justify-center py-24"
-      >
+        justify-center py-24">
         <LoaderCircle size={40} className="animate-spin text-red-500" />
 
         <p className="text-zinc-400 mt-4">Loading collected evidence...</p>
@@ -70,10 +69,7 @@ function EvidenceTab({ game }: EvidenceTabProps) {
   }
 
   // Calculate collection progress
-  const progress =
-    inventory.totalEvidence > 0
-      ? Math.round((inventory.collectedCount / inventory.totalEvidence) * 100)
-      : 0;
+  const progress = inventory.totalEvidence > 0 ? Math.round((inventory.collectedCount / inventory.totalEvidence) * 100) : 0;
 
   return (
     <div className="space-y-8">
@@ -93,8 +89,7 @@ function EvidenceTab({ game }: EvidenceTabProps) {
       {/* Collection progress */}
       <section
         className="bg-zinc-900/50 border
-        border-zinc-800 rounded-lg p-6"
-      >
+        border-zinc-800 rounded-lg p-6">
         <div className="flex justify-between items-center mb-4">
           <div className="flex items-center gap-3">
             <Fingerprint size={20} className="text-red-500" />
@@ -118,33 +113,23 @@ function EvidenceTab({ game }: EvidenceTabProps) {
       {inventory.evidence.length === 0 && (
         <div
           className="border border-zinc-800 rounded-lg
-          flex flex-col items-center justify-center py-20"
-        >
+          flex flex-col items-center justify-center py-20">
           <Search size={60} strokeWidth={1} className="text-zinc-600 mb-6" />
 
           <h3 className="text-xl font-bold uppercase">No evidence collected</h3>
 
-          <p className="text-zinc-500 mt-3 text-center">
-            Explore locations to discover and collect clues.
-          </p>
+          <p className="text-zinc-500 mt-3 text-center">Explore locations to discover and collect clues.</p>
         </div>
       )}
 
       {/* Evidence inventory */}
       <div
         className="grid grid-cols-1
-        lg:grid-cols-2 xl:grid-cols-3 gap-6"
-      >
+        lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {inventory.evidence.map((evidence) => {
           const location = game.case.locations.find((item) => item.id === evidence.locationId);
 
-          return (
-            <EvidenceCard
-              key={evidence.id}
-              evidence={evidence}
-              locationName={location?.name || "Unknown location"}
-            />
-          );
+          return <EvidenceCard key={evidence.id} evidence={evidence} locationName={location?.name || "Unknown location"} />;
         })}
       </div>
     </div>

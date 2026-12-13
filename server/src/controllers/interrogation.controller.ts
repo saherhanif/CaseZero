@@ -10,7 +10,7 @@ import { generateSuspectResponse } from "../services/ai.service";
 export async function interrogate(req: Request, res: Response) {
   try {
     const { gameId, suspectId } = req.params;
-    const { question } = req.body;
+    const { question, evidenceId } = req.body;
 
     // Validate game ID
     if (typeof gameId !== "string" || !mongoose.isValidObjectId(gameId)) {
@@ -32,6 +32,13 @@ export async function interrogate(req: Request, res: Response) {
     if (typeof question !== "string" || !question.trim() || question.length > 1000) {
       res.status(400).json({
         message: "Question must contain 1-1000 characters"
+      });
+      return;
+    }
+
+    if (evidenceId !== undefined && (typeof evidenceId !== "string" || evidenceId.trim().length === 0)) {
+      res.status(400).json({
+        message: "Invalid evidence ID"
       });
       return;
     }
@@ -74,6 +81,32 @@ export async function interrogate(req: Request, res: Response) {
       return;
     }
 
+    let detectiveMessage = question.trim();
+
+    if (evidenceId !== undefined) {
+      const evidence = caseData.evidence.find((item) => item.id === evidenceId);
+
+      if (!evidence) {
+        res.status(404).json({
+          message: "Evidence not found"
+        });
+        return;
+      }
+
+      if (!game.discoveredEvidenceIds.includes(evidenceId)) {
+        res.status(403).json({
+          message: "You must collect this evidence first"
+        });
+        return;
+      }
+
+      detectiveMessage = [
+        `I am presenting the following evidence: ${evidence.name}.`,
+        `Evidence details: ${evidence.description}`,
+        question.trim()
+      ].join("\n");
+    }
+
     // Retrieve or create interrogation
     const interrogation = await InterrogationModel.findOneAndUpdate(
       { gameId: game._id, suspectId },
@@ -90,13 +123,12 @@ export async function interrogate(req: Request, res: Response) {
       }
     );
 
-    const cleanQuestion = question.trim();
     const questionTime = new Date();
 
     // Generate the AI response
     const answer = await generateSuspectResponse(
       suspect,
-      cleanQuestion,
+      detectiveMessage,
       interrogation.messages,
       interrogation.stressLevel,
       interrogation.trustLevel
@@ -111,7 +143,7 @@ export async function interrogate(req: Request, res: Response) {
             $each: [
               {
                 role: "detective",
-                content: cleanQuestion,
+                content: detectiveMessage,
                 timestamp: questionTime
               },
               {
@@ -156,11 +188,7 @@ export async function getInterrogation(req: Request, res: Response) {
   try {
     const { gameId, suspectId } = req.params;
 
-    if (
-      typeof gameId !== "string" ||
-      !mongoose.isValidObjectId(gameId) ||
-      typeof suspectId !== "string"
-    ) {
+    if (typeof gameId !== "string" || !mongoose.isValidObjectId(gameId) || typeof suspectId !== "string") {
       res.status(400).json({
         message: "Invalid game or suspect ID"
       });

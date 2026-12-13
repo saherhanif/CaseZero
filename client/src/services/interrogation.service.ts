@@ -2,10 +2,7 @@ import type { InterrogationResponse, AskQuestionResponse } from "../types/interr
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-export async function getInterrogation(
-  gameId: string,
-  suspectId: string
-): Promise<InterrogationResponse> {
+export async function getInterrogation(gameId: string, suspectId: string): Promise<InterrogationResponse> {
   const response = await fetch(`${API_URL}/api/interrogations/${gameId}/${suspectId}`);
 
   const data = await response.json();
@@ -17,19 +14,16 @@ export async function getInterrogation(
   return data;
 }
 
-export async function askQuestion(
-  gameId: string,
-  suspectId: string,
-  question: string
-): Promise<AskQuestionResponse> {
+export async function askQuestion(gameId: string, suspectId: string, question: string, evidenceId?: string): Promise<AskQuestionResponse> {
   const response = await fetch(`${API_URL}/api/interrogations/${gameId}/${suspectId}`, {
     method: "POST",
-
     headers: {
       "Content-Type": "application/json"
     },
-
-    body: JSON.stringify({ question })
+    body: JSON.stringify({
+      question,
+      evidenceId
+    })
   });
 
   const data = await response.json();

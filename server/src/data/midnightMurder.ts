@@ -12,8 +12,7 @@ export const midnightMurder: Case = {
     name: "Richard Blackwood",
     age: 54,
     occupation: "Businessman",
-    description:
-      "A wealthy businessman with a controversial reputation and several strained relationships."
+    description: "A wealthy businessman with a controversial reputation and several strained relationships."
   },
 
   suspects: [
@@ -27,10 +26,7 @@ export const midnightMurder: Case = {
       personality: "Elegant, controlled and emotionally distant.",
       alibi: "She was in her bedroom.",
       secret: "She was planning to divorce Richard.",
-      knowledge: [
-        "Richard had recently argued with Daniel.",
-        "Michael was removed from Richard's will."
-      ]
+      knowledge: ["Richard had recently argued with Daniel.", "Michael was removed from Richard's will."]
     },
     {
       id: "s2",
@@ -42,11 +38,7 @@ export const midnightMurder: Case = {
       personality: "Nervous, defensive and calculating.",
       alibi: "He was reading in the library.",
       secret: "He had stolen money from their company and is responsible for Richard's death.",
-      knowledge: [
-        "Richard discovered the missing money.",
-        "Richard planned to report him.",
-        "Daniel's library alibi is false."
-      ]
+      knowledge: ["Richard discovered the missing money.", "Richard planned to report him.", "Daniel's library alibi is false."]
     },
     {
       id: "s3",
@@ -70,10 +62,7 @@ export const midnightMurder: Case = {
       personality: "Polite, observant and reserved.",
       alibi: "He was working in the kitchen.",
       secret: "He had been secretly searching for another job.",
-      knowledge: [
-        "Daniel was near the study.",
-        "Elizabeth and Richard were having marriage problems."
-      ]
+      knowledge: ["Daniel was near the study.", "Elizabeth and Richard were having marriage problems."]
     },
     {
       id: "s5",
@@ -85,10 +74,7 @@ export const midnightMurder: Case = {
       personality: "Intelligent, curious and assertive.",
       alibi: "She was reviewing her notes in the dining room.",
       secret: "She had obtained confidential company documents.",
-      knowledge: [
-        "The company had suspicious financial records.",
-        "Daniel was involved in the financial scandal."
-      ]
+      knowledge: ["The company had suspicious financial records.", "Daniel was involved in the financial scandal."]
     }
   ],
 
@@ -190,16 +176,14 @@ export const midnightMurder: Case = {
     {
       id: "e9",
       name: "Draft Email",
-      description:
-        "An unsent email from Richard stating his intention to report Daniel's financial misconduct.",
+      description: "An unsent email from Richard stating his intention to report Daniel's financial misconduct.",
       locationId: "l1",
       significance: "Confirms Richard's intention to expose Daniel."
     },
     {
       id: "e10",
       name: "Recorded Confession",
-      description:
-        "An authenticated recording in which Daniel admits responsibility for Richard's death.",
+      description: "An authenticated recording in which Daniel admits responsibility for Richard's death.",
       locationId: "l7",
       significance: "Directly establishes Daniel's guilt."
     }

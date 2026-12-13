@@ -4,8 +4,10 @@
   "tabWidth": 2,
   "useTabs": false,
   "trailingComma": "none",
-  "printWidth": 100,
+  "printWidth": 150,
   "bracketSpacing": true,
+  "bracketSameLine": true,
+  "singleAttributePerLine": false,
   "arrowParens": "always",
   "endOfLine": "lf"
 }

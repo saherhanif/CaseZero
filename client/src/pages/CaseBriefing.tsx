@@ -2,17 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
 
-import {
-  Fingerprint,
-  Users,
-  MapPin,
-  Lightbulb,
-  UserRound,
-  FileText,
-  ArrowRight,
-  ArrowLeft,
-  LoaderCircle
-} from "lucide-react";
+import { Fingerprint, Users, MapPin, Lightbulb, UserRound, FileText, ArrowRight, ArrowLeft, LoaderCircle } from "lucide-react";
 
 import { getGame } from "../services/game.service";
 import type { GameResponse } from "../types/game.types";
@@ -84,29 +74,20 @@ function CaseBriefing() {
         Main Menu
       </Link>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="max-w-5xl mx-auto mt-10"
-      >
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-5xl mx-auto mt-10">
         {/* Case header */}
         <header className="border-b border-zinc-800 pb-8">
           <div className="flex items-center gap-3 text-red-600">
             <Fingerprint size={26} />
 
-            <span className="text-xs tracking-[0.3em] uppercase">
-              Criminal Investigation Division
-            </span>
+            <span className="text-xs tracking-[0.3em] uppercase">Criminal Investigation Division</span>
           </div>
 
           <p className="text-red-500 text-xs tracking-widest mt-8">CONFIDENTIAL CASE FILE</p>
 
           <h1 className="text-4xl md:text-6xl font-black uppercase mt-3">{caseData.title}</h1>
 
-          <p className="text-zinc-400 mt-4 uppercase tracking-widest text-sm">
-            Difficulty: {caseData.difficulty}
-          </p>
+          <p className="text-zinc-400 mt-4 uppercase tracking-widest text-sm">Difficulty: {caseData.difficulty}</p>
         </header>
 
         {/* Victim profile */}
@@ -151,11 +132,7 @@ function CaseBriefing() {
 
           <StatCard label="Locations" value={caseData.locations.length} icon={MapPin} />
 
-          <StatCard
-            label="Available Hints"
-            value={game.hintsRemaining === -1 ? "Unlimited" : game.hintsRemaining}
-            icon={Lightbulb}
-          />
+          <StatCard label="Available Hints" value={game.hintsRemaining === -1 ? "Unlimited" : game.hintsRemaining} icon={Lightbulb} />
         </section>
 
         {/* Continue button */}
@@ -164,8 +141,7 @@ function CaseBriefing() {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => navigate(`/game/${gameId}/investigation`)}
-            className="flex items-center gap-4 bg-red-700 hover:bg-red-600 px-10 py-4 font-bold tracking-widest cursor-pointer"
-          >
+            className="flex items-center gap-4 bg-red-700 hover:bg-red-600 px-10 py-4 font-bold tracking-widest cursor-pointer">
             ENTER INVESTIGATION
             <ArrowRight size={20} />
           </motion.button>

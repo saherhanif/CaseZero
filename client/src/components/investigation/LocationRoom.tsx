@@ -12,13 +12,7 @@ interface LocationRoomProps {
   onEvidenceCollected: (evidenceIds: string[]) => void;
 }
 
-function LocationRoom({
-  gameId,
-  locationId,
-  onBack,
-  onExplored,
-  onEvidenceCollected
-}: LocationRoomProps) {
+function LocationRoom({ gameId, locationId, onBack, onExplored, onEvidenceCollected }: LocationRoomProps) {
   const [locationData, setLocationData] = useState<ExploreLocationResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -95,8 +89,7 @@ function LocationRoom({
       <button
         onClick={onBack}
         className="flex items-center gap-2 text-zinc-400
-          hover:text-white transition-colors cursor-pointer"
-      >
+          hover:text-white transition-colors cursor-pointer">
         <ArrowLeft size={18} />
         Back to Locations
       </button>
@@ -105,8 +98,7 @@ function LocationRoom({
       {loading && (
         <div
           className="flex flex-col items-center
-          justify-center py-24"
-        >
+          justify-center py-24">
           <LoaderCircle size={40} className="animate-spin text-red-500" />
 
           <p className="text-zinc-400 mt-4">Exploring location...</p>
@@ -121,12 +113,10 @@ function LocationRoom({
           {/* Location information */}
           <section
             className="bg-zinc-900/50 border
-            border-zinc-800 rounded-lg p-6"
-          >
+            border-zinc-800 rounded-lg p-6">
             <div
               className="flex items-center gap-3
-              text-red-500"
-            >
+              text-red-500">
               <MapPin size={24} />
 
               <p className="text-xs tracking-widest">INVESTIGATION LOCATION</p>
@@ -134,8 +124,7 @@ function LocationRoom({
 
             <h2
               className="text-3xl font-black
-              uppercase mt-4"
-            >
+              uppercase mt-4">
               {locationData.location.name}
             </h2>
 
@@ -144,8 +133,7 @@ function LocationRoom({
             {/* Location artwork placeholder */}
             <div
               className="h-64 bg-zinc-800 rounded-lg
-              mt-6 flex items-center justify-center"
-            >
+              mt-6 flex items-center justify-center">
               <Search size={80} strokeWidth={1} className="text-zinc-600" />
             </div>
           </section>
@@ -154,48 +142,38 @@ function LocationRoom({
           <section>
             <div
               className="flex justify-between
-              items-center mb-6"
-            >
+              items-center mb-6">
               <div
                 className="flex items-center gap-3
-                text-red-500"
-              >
+                text-red-500">
                 <Fingerprint size={24} />
 
                 <h3 className="text-sm tracking-widest">AVAILABLE EVIDENCE</h3>
               </div>
 
               <span className="text-sm text-zinc-400">
-                {locationData.evidence.filter((item) => item.collected).length}/
-                {locationData.evidence.length} Collected
+                {locationData.evidence.filter((item) => item.collected).length}/{locationData.evidence.length} Collected
               </span>
             </div>
 
             {/* Empty location */}
-            {locationData.evidence.length === 0 && (
-              <p className="text-zinc-500">No evidence was found in this location.</p>
-            )}
+            {locationData.evidence.length === 0 && <p className="text-zinc-500">No evidence was found in this location.</p>}
 
             {/* Evidence cards */}
             <div
               className="grid grid-cols-1
-              lg:grid-cols-2 xl:grid-cols-3 gap-6"
-            >
+              lg:grid-cols-2 xl:grid-cols-3 gap-6">
               {locationData.evidence.map((item) => (
                 <article
                   key={item.id}
                   className="bg-zinc-900/50 border
-                    border-zinc-800 rounded-lg p-6"
-                >
+                    border-zinc-800 rounded-lg p-6">
                   <div
                     className="flex justify-between
-                    items-center"
-                  >
+                    items-center">
                     <Fingerprint size={28} className="text-red-500" />
 
-                    <span
-                      className={`text-xs ${item.collected ? "text-green-500" : "text-yellow-500"}`}
-                    >
+                    <span className={`text-xs ${item.collected ? "text-green-500" : "text-yellow-500"}`}>
                       {item.collected ? "COLLECTED" : "NOT COLLECTED"}
                     </span>
                   </div>
@@ -217,8 +195,7 @@ function LocationRoom({
                             ? "border-green-900 bg-green-950/20 text-green-500"
                             : "border-red-900 bg-red-950/20 hover:bg-red-950/60 text-red-500"
                         }
-                      `}
-                  >
+                      `}>
                     {collectingId === item.id ? (
                       <LoaderCircle size={18} className="animate-spin" />
                     ) : item.collected ? (
@@ -227,11 +204,7 @@ function LocationRoom({
                       <Search size={18} />
                     )}
 
-                    {collectingId === item.id
-                      ? "COLLECTING..."
-                      : item.collected
-                        ? "COLLECTED"
-                        : "COLLECT EVIDENCE"}
+                    {collectingId === item.id ? "COLLECTING..." : item.collected ? "COLLECTED" : "COLLECT EVIDENCE"}
                   </button>
                 </article>
               ))}
