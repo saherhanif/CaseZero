@@ -126,7 +126,7 @@ export async function interrogate(req: Request, res: Response) {
     const questionTime = new Date();
 
     // Generate the AI response
-    const answer = await generateSuspectResponse(
+    const aiResponse = await generateSuspectResponse(
       suspect,
       detectiveMessage,
       interrogation.messages,
@@ -134,10 +134,20 @@ export async function interrogate(req: Request, res: Response) {
       interrogation.trustLevel
     );
 
-    // Save both messages
+    const answer = aiResponse.answer;
+
+    const newStressLevel = Math.max(0, Math.min(100, interrogation.stressLevel + aiResponse.stressChange));
+
+    const newTrustLevel = Math.max(0, Math.min(100, interrogation.trustLevel + aiResponse.trustChange));
+
+    // Save messages and emotional state
     const updatedInterrogation = await InterrogationModel.findByIdAndUpdate(
       interrogation._id,
       {
+        $set: {
+          stressLevel: newStressLevel,
+          trustLevel: newTrustLevel
+        },
         $push: {
           messages: {
             $each: [
@@ -155,8 +165,15 @@ export async function interrogate(req: Request, res: Response) {
           }
         }
       },
-      { new: true }
+      {
+        new: true,
+        runValidators: true
+      }
     );
+
+    if (!updatedInterrogation) {
+      throw new Error("Failed to update interrogation");
+    }
 
     // Update the game's questioned suspects
     await GameModel.updateOne(
@@ -171,9 +188,9 @@ export async function interrogate(req: Request, res: Response) {
     res.json({
       suspectId,
       answer,
-      messages: updatedInterrogation?.messages ?? [],
-      stressLevel: interrogation.stressLevel,
-      trustLevel: interrogation.trustLevel
+      messages: updatedInterrogation.messages,
+      stressLevel: updatedInterrogation.stressLevel,
+      trustLevel: updatedInterrogation.trustLevel
     });
   } catch (error) {
     console.error("Interrogation error:", error);

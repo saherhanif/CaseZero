@@ -15,3 +15,9 @@ export interface Interrogation {
   stressLevel: number;
   trustLevel: number;
 }
+
+export interface SuspectResponse {
+  answer: string;
+  stressChange: number;
+  trustChange: number;
+}
