@@ -8,6 +8,8 @@ import InterrogationRoom from "../components/investigation/InterrogationRoom";
 import LocationsTab from "../components/investigation/LocationsTab";
 import LocationRoom from "../components/investigation/LocationRoom";
 import EvidenceTab from "../components/investigation/EvidenceTab";
+import NotebookTab from "../components/investigation/NotebookTab";
+import type { Note } from "../types/note.types";
 
 import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut } from "lucide-react";
 
@@ -76,6 +78,18 @@ function Investigation() {
       };
     });
   }, []);
+
+  const handleNotesUpdated = useCallback((notes: Note[]) => {
+    setGame((previousGame) => {
+      if (!previousGame) return previousGame;
+
+      return {
+        ...previousGame,
+        notes
+      };
+    });
+  }, []);
+
   useEffect(() => {
     async function loadGame() {
       try {
@@ -231,10 +245,12 @@ function Investigation() {
             ))}
 
           {activeTab === "evidence" && <EvidenceTab game={game} />}
-
-          {activeTab !== "overview" && activeTab !== "suspects" && activeTab !== "locations" && activeTab !== "evidence" && (
-            <p className="text-zinc-400">Investigation content will appear here.</p>
-          )}
+          {activeTab === "notebook" && <NotebookTab game={game} onNotesUpdated={handleNotesUpdated} />}
+          {activeTab !== "overview" &&
+            activeTab !== "suspects" &&
+            activeTab !== "locations" &&
+            activeTab !== "evidence" &&
+            activeTab !== "notebook" && <p className="text-zinc-400">Investigation content will appear here.</p>}
         </section>
       </div>
     </main>
