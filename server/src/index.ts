@@ -7,6 +7,7 @@ import gameRoutes from "./routes/game.routes";
 import interrogationRoutes from "./routes/interrogation.routes";
 import locationRoutes from "./routes/location.routes";
 import evidenceRoutes from "./routes/evidence.routes";
+import noteRoutes from "./routes/note.routes";
 
 dotenv.config();
 
@@ -27,6 +28,7 @@ app.use("/api/games", gameRoutes);
 app.use("/api/interrogations", interrogationRoutes);
 app.use("/api/locations", locationRoutes);
 app.use("/api/evidence", evidenceRoutes);
+app.use("/api/notes", noteRoutes);
 
 app.get("/", (req, res) => {
   res.json({

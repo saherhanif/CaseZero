@@ -1,3 +1,5 @@
+import type { Note } from "./note.types";
+
 export type Difficulty = "easy" | "medium" | "hard";
 
 export interface StartGameResponse {
@@ -49,7 +51,7 @@ export interface GameResponse {
   discoveredEvidenceIds: string[];
   interrogatedSuspectIds: string[];
   visitedLocationIds: string[];
-  notes: string[];
+  notes: Note[];
   score: number;
 
   case: CaseData;

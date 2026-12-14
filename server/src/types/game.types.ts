@@ -2,6 +2,13 @@ import type { Types } from "mongoose";
 
 export type GameStatus = "in_progress" | "solved" | "failed";
 
+export interface Note {
+  id: string;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export interface Accusation {
   suspectId: string;
   motive: string;
@@ -16,7 +23,7 @@ export interface Game {
   interrogatedSuspectIds: string[];
   visitedLocationIds: string[];
   hintsRemaining: number;
-  notes: string[];
+  notes: Note[];
   accusation?: Accusation;
   score: number;
   startedAt: Date;

@@ -1,6 +1,30 @@
 import mongoose, { Schema } from "mongoose";
 import type { Game } from "../types/game.types";
 
+const noteSchema = new mongoose.Schema(
+  {
+    id: {
+      type: String,
+      required: true
+    },
+    content: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 2000
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    },
+    updatedAt: {
+      type: Date,
+      default: Date.now
+    }
+  },
+  { _id: false }
+);
+
 const accusationSchema = new Schema(
   {
     suspectId: {
@@ -58,7 +82,7 @@ const gameSchema = new Schema<Game>(
     },
 
     notes: {
-      type: [String],
+      type: [noteSchema],
       default: []
     },
 
