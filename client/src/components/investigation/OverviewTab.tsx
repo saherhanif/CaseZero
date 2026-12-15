@@ -2,12 +2,15 @@ import { Users, Fingerprint, MapPin, Lightbulb, FileText, Target } from "lucide-
 
 import StatCard from "../StatCard";
 import type { GameResponse } from "../../types/game.types";
+import HintPanel from "./HintPanel";
 
 interface OverviewTabProps {
   game: GameResponse;
+  hint: string;
+  onHintReceived: (hint: string, hintsRemaining: number) => void;
 }
 
-function OverviewTab({ game }: OverviewTabProps) {
+function OverviewTab({ game, hint, onHintReceived }: OverviewTabProps) {
   const caseData = game.case;
 
   const progress = Math.round((game.discoveredEvidenceIds.length / Math.max(caseData.totalEvidence, 1)) * 100);
@@ -66,6 +69,8 @@ function OverviewTab({ game }: OverviewTabProps) {
 
         <p className="text-zinc-300 mt-4">Question the suspects, explore the available locations and collect evidence to identify the culprit.</p>
       </section>
+
+      <HintPanel game={game} hint={hint} onHintReceived={onHintReceived} />
     </div>
   );
 }

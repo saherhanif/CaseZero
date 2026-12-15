@@ -56,6 +56,7 @@ function Investigation() {
   const [error, setError] = useState("");
   const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(null);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
+  const [hint, setHint] = useState("");
 
   const handleLocationExplored = useCallback((locationIds: string[]) => {
     setGame((previousGame) => {
@@ -86,6 +87,19 @@ function Investigation() {
       return {
         ...previousGame,
         notes
+      };
+    });
+  }, []);
+
+  const handleHintReceived = useCallback((hint: string, hintsRemaining: number) => {
+    setHint(hint);
+
+    setGame((previousGame) => {
+      if (!previousGame) return previousGame;
+
+      return {
+        ...previousGame,
+        hintsRemaining
       };
     });
   }, []);
@@ -215,7 +229,7 @@ function Investigation() {
 
           <div className="w-16 h-0.5 bg-red-600 my-6" />
 
-          {activeTab === "overview" && <OverviewTab game={game} />}
+          {activeTab === "overview" && <OverviewTab game={game} hint={hint} onHintReceived={handleHintReceived} />}
 
           {activeTab === "suspects" &&
             (selectedSuspect ? (
