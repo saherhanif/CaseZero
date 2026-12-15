@@ -42,8 +42,12 @@ const accusationSchema = new Schema(
     isCorrect: {
       type: Boolean,
       required: true
+    },
+    motiveCorrect: {
+      type: Boolean
     }
   },
+
   { _id: false }
 );
 
