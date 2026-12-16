@@ -10,6 +10,8 @@ import LocationRoom from "../components/investigation/LocationRoom";
 import EvidenceTab from "../components/investigation/EvidenceTab";
 import NotebookTab from "../components/investigation/NotebookTab";
 import type { Note } from "../types/note.types";
+import AccusationTab from "../components/investigation/AccusationTab";
+import type { AccusationResponse } from "../types/accusation.types";
 
 import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut } from "lucide-react";
 
@@ -100,6 +102,18 @@ function Investigation() {
       return {
         ...previousGame,
         hintsRemaining
+      };
+    });
+  }, []);
+
+  const handleAccusationSubmitted = useCallback((result: AccusationResponse) => {
+    setGame((previousGame) => {
+      if (!previousGame || previousGame.gameId !== result.gameId) return previousGame;
+
+      return {
+        ...previousGame,
+        status: result.status,
+        score: result.score
       };
     });
   }, []);
@@ -221,7 +235,12 @@ function Investigation() {
             <p className="text-xs text-zinc-500 mt-2">Game ID: {gameId}</p>
           </div>
 
-          <span className="text-yellow-500 text-xs tracking-widest">{game.status.replace("_", " ").toUpperCase()}</span>
+          <span
+            className={`text-xs tracking-widest ${
+              game.status === "solved" ? "text-green-500" : game.status === "failed" ? "text-red-500" : "text-yellow-500"
+            }`}>
+            {game.status.replace("_", " ").toUpperCase()}
+          </span>
         </header>
 
         <section className="p-8">
@@ -260,11 +279,7 @@ function Investigation() {
 
           {activeTab === "evidence" && <EvidenceTab game={game} />}
           {activeTab === "notebook" && <NotebookTab game={game} onNotesUpdated={handleNotesUpdated} />}
-          {activeTab !== "overview" &&
-            activeTab !== "suspects" &&
-            activeTab !== "locations" &&
-            activeTab !== "evidence" &&
-            activeTab !== "notebook" && <p className="text-zinc-400">Investigation content will appear here.</p>}
+          {activeTab === "accusation" && <AccusationTab game={game} onAccusationSubmitted={handleAccusationSubmitted} />}
         </section>
       </div>
     </main>
