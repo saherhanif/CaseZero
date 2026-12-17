@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, Navigate } from "react-router-dom";
 import { getGame } from "../services/game.service";
 import type { GameResponse } from "../types/game.types";
 import OverviewTab from "../components/investigation/OverviewTab";
@@ -156,6 +156,11 @@ function Investigation() {
       </div>
     );
   }
+
+  if (game.status !== "in_progress") {
+    return <Navigate to={`/game/${game.gameId}/results`} replace />;
+  }
+
   const selectedSuspect = game.case.suspects.find((suspect) => suspect.id === selectedSuspectId);
 
   function handleSuspectQuestioned(suspectId: string) {
@@ -235,12 +240,7 @@ function Investigation() {
             <p className="text-xs text-zinc-500 mt-2">Game ID: {gameId}</p>
           </div>
 
-          <span
-            className={`text-xs tracking-widest ${
-              game.status === "solved" ? "text-green-500" : game.status === "failed" ? "text-red-500" : "text-yellow-500"
-            }`}>
-            {game.status.replace("_", " ").toUpperCase()}
-          </span>
+          <span className="text-xs tracking-widest text-yellow-500">IN PROGRESS</span>
         </header>
 
         <section className="p-8">

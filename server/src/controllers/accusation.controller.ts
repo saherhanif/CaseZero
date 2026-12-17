@@ -284,6 +284,15 @@ export async function getAccusationResult(req: Request, res: Response) {
         totalLocations: caseData.locations.length
       },
 
+      evidenceReview: caseData.evidence
+        .filter((item) => caseData.solution.requiredEvidenceIds.includes(item.id))
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          collected: game.discoveredEvidenceIds.includes(item.id),
+          submitted: game.accusation?.evidenceIds.includes(item.id) ?? false
+        })),
+
       startedAt: game.startedAt,
       completedAt: game.completedAt
     });
