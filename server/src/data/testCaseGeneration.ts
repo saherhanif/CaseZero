@@ -1,6 +1,7 @@
 import dotenv from "dotenv";
 
 import { generateCase } from "../services/caseGeneration.service";
+import { reviewCase } from "../services/caseReview.service";
 
 dotenv.config();
 
@@ -34,6 +35,28 @@ async function testCaseGeneration() {
 
     console.log("\nCOMPLETE GENERATED CASE");
     console.log(JSON.stringify(generatedCase, null, 2));
+    console.log("\nREVIEWING GENERATED CASE...");
+    console.log("------------------------------");
+
+    const reviewStartTime = Date.now();
+
+    const review = await reviewCase(generatedCase);
+
+    const reviewDuration = (Date.now() - reviewStartTime) / 1000;
+
+    console.log("\nCASE REVIEW");
+    console.log("------------------------------");
+    console.log(`Review time: ${reviewDuration.toFixed(2)} seconds`);
+    console.log(`Quality score: ${review.qualityScore}/100`);
+    console.log(`Status: ${review.isValid ? "APPROVED" : "REJECTED"}`);
+
+    if (review.issues.length > 0) {
+      console.log("\nIDENTIFIED ISSUES:");
+
+      review.issues.forEach((issue, index) => {
+        console.log(`${index + 1}. ${issue}`);
+      });
+    }
   } catch (error) {
     console.error("Case generation test failed:", error);
 
