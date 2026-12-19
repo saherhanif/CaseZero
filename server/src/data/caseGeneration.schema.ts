@@ -73,3 +73,32 @@ export const caseGenerationSchema = objectSchema({
   evidence: arraySchema(evidenceSchema),
   solution: solutionSchema
 });
+
+const suspectPlanSchema = objectSchema({
+  id: stringSchema,
+  name: stringSchema,
+  role: stringSchema,
+  claimedAlibi: stringSchema,
+  actualWhereabouts: stringSchema,
+  alibiVerification: stringSchema,
+  privateTruth: stringSchema
+});
+
+const requiredCluePlanSchema = objectSchema({
+  id: stringSchema,
+  observedFact: stringSchema,
+  deduction: stringSchema
+});
+
+export const casePlanSchema = objectSchema({
+  title: stringSchema,
+  setting: stringSchema,
+  victimName: stringSchema,
+  culpritId: stringSchema,
+  motive: stringSchema,
+  hiddenTruth: stringSchema,
+  incidentWindow: stringSchema,
+  timeline: arraySchema(stringSchema),
+  suspects: arraySchema(suspectPlanSchema),
+  requiredClues: arraySchema(requiredCluePlanSchema)
+});

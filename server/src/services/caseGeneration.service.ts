@@ -6,6 +6,7 @@ import { difficultyConfig } from "../data/difficulty.config";
 import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { validateGeneratedCase } from "./caseValidation.service";
+import { generateCasePlan } from "./casePlanning.service";
 
 export async function generateCase(difficulty: Difficulty): Promise<Case> {
   const openai = new OpenAI({
@@ -13,13 +14,21 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
   });
 
   const config = difficultyConfig[difficulty];
+  const plan = await generateCasePlan(difficulty);
 
   const instructions = `
     You are a professional mystery writer and game designer for CaseZero,
     a fictional interactive detective game.
 
-    Your task is to create a complete, original and logically consistent
-    fictional murder mystery.
+    Your task is to expand an existing mystery plan into a complete,
+    original and logically consistent fictional murder mystery.
+
+    You will receive a previously generated mystery plan containing
+    the hidden truth, culprit, motive, timeline, suspect information
+    and required clues.
+
+    The supplied plan is the foundation of the case.
+    Do not create an unrelated mystery.
 
     DIFFICULTY CONFIGURATION:
 
@@ -29,6 +38,29 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
     Number of locations: ${config.locations}
     Number of required evidence items: ${config.requiredEvidence}
     Complexity: ${config.complexity}
+
+    PLAN EXPANSION RULES:
+
+    - Preserve the title, victim name and original setting.
+    - Preserve the planned culprit ID and motive.
+    - Preserve all suspect IDs and names.
+    - Preserve the established hidden truth and incident window.
+    - Preserve each suspect's claimed alibi and actual whereabouts.
+    - Use each suspect's private truth when generating their
+      private secret and knowledge.
+    - The culprit's private knowledge must explicitly establish
+      their responsibility for the incident.
+    - Include every required clue from the plan using its original ID.
+    - Preserve the observable facts established by each required clue.
+    - Important observable facts must appear in evidence descriptions,
+      not exclusively in private evidence significance.
+    - Use the remaining evidence slots to corroborate alibis,
+      resolve contradictions and create believable misleading clues.
+    - Ensure planned alibi verification can be discovered through
+      evidence or suspect interrogations.
+    - Do not introduce new facts that contradict the original plan.
+    - Expand the plan to satisfy the complete difficulty configuration.
+    - Keep the hidden truth private.
 
     CASE REQUIREMENTS:
 
@@ -66,7 +98,7 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
 
     SOLUTION RULES:
 
-    - Determine the complete hidden truth before creating the public story.
+    - Use the complete hidden truth established in the supplied mystery plan.  
     - The culprit ID must reference exactly one existing suspect.
     - The culprit's private secret must be consistent with the solution.
     - The motive must explain the central reason for the crime.
@@ -124,7 +156,11 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
   const response = await openai.responses.create({
     model: "gpt-4.1-mini",
     instructions,
-    input: `Generate a new and original ${difficulty} difficulty mystery for CaseZero.`,
+    input: JSON.stringify({
+      task: "Expand this mystery plan into a complete playable case.",
+      difficulty,
+      plan
+    }),
     text: {
       format: {
         type: "json_schema",
@@ -146,6 +182,37 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
   const caseData: Case = JSON.parse(output);
 
   await validateGeneratedCase(caseData, difficulty);
+
+  // Validate consistency with the mystery plan
+  if (caseData.title !== plan.title) {
+    throw new Error("Generated case title differs from the plan");
+  }
+
+  if (caseData.victim.name !== plan.victimName) {
+    throw new Error("Generated victim differs from the plan");
+  }
+
+  if (caseData.solution.culpritId !== plan.culpritId) {
+    throw new Error("Generated culprit differs from the plan");
+  }
+
+  // Verify planned suspects
+  for (const plannedSuspect of plan.suspects) {
+    const suspect = caseData.suspects.find((item) => item.id === plannedSuspect.id);
+
+    if (!suspect || suspect.name !== plannedSuspect.name) {
+      throw new Error(`Generated suspect ${plannedSuspect.id} differs from the plan`);
+    }
+  }
+
+  // Verify planned required evidence
+  const generatedRequiredIds = new Set(caseData.solution.requiredEvidenceIds);
+
+  const plannedRequiredIds = new Set(plan.requiredClues.map((clue) => clue.id));
+
+  if (generatedRequiredIds.size !== plannedRequiredIds.size || ![...plannedRequiredIds].every((id) => generatedRequiredIds.has(id))) {
+    throw new Error("Required evidence differs from the plan");
+  }
 
   return caseData;
 }

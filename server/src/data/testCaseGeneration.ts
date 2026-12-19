@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 
 import { generateCase } from "../services/caseGeneration.service";
 import { reviewCase } from "../services/caseReview.service";
+import { solveCase } from "../services/caseDetective.service";
 
 dotenv.config();
 
@@ -57,6 +58,43 @@ async function testCaseGeneration() {
         console.log(`${index + 1}. ${issue}`);
       });
     }
+
+    console.log("\nINDEPENDENT DETECTIVE INVESTIGATION");
+    console.log("------------------------------");
+
+    const detectiveStartTime = Date.now();
+
+    const detectiveResult = await solveCase(generatedCase);
+
+    const detectiveDuration = (Date.now() - detectiveStartTime) / 1000;
+
+    const actualCulprit = generatedCase.suspects.find((suspect) => suspect.id === generatedCase.solution.culpritId);
+
+    const identifiedSuspect = generatedCase.suspects.find((suspect) => suspect.id === detectiveResult.suspectId);
+
+    const correctlySolved = detectiveResult.suspectId === generatedCase.solution.culpritId;
+
+    console.log(`Investigation time: ${detectiveDuration.toFixed(2)} seconds`);
+
+    console.log("\nDETECTIVE VERDICT");
+    console.log("------------------------------");
+
+    console.log("Actual culprit:", actualCulprit?.name);
+    console.log("Identified suspect:", identifiedSuspect?.name ?? "Inconclusive");
+    console.log("Correctly solved:", correctlySolved ? "YES" : "NO");
+    console.log("Reasoning:", detectiveResult.reasoning);
+    console.log("Supporting evidence:", detectiveResult.evidenceIds.join(", ") || "None");
+
+    console.log("\nFINAL CASE ASSESSMENT");
+    console.log("------------------------------");
+
+    console.log("Structural validation: PASSED");
+    console.log("AI review:", review.isValid ? "PASSED" : "FAILED");
+    console.log("Independent detective:", correctlySolved ? "PASSED" : "FAILED");
+
+    const approved = review.isValid && correctlySolved;
+
+    console.log("Final status:", approved ? "APPROVED" : "REJECTED");
   } catch (error) {
     console.error("Case generation test failed:", error);
 
