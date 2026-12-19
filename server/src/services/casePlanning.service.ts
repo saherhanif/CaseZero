@@ -5,6 +5,7 @@ import type { CasePlan } from "../types/casePlan.types";
 
 import { difficultyConfig } from "../data/difficulty.config";
 import { casePlanSchema } from "../data/caseGeneration.schema";
+import { generateCaseConstraints } from "./caseRandomization.service";
 
 export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan> {
   const openai = new OpenAI({
@@ -12,6 +13,7 @@ export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan
   });
 
   const config = difficultyConfig[difficulty];
+  const constraints = generateCaseConstraints(difficulty);
 
   const instructions = `
     You are a mystery architect for CaseZero,
@@ -29,6 +31,18 @@ export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan
     Total evidence items in the future case: ${config.evidence}
     Number of required clues: ${config.requiredEvidence}
     Complexity: ${config.complexity}
+
+    BACKEND-GENERATED CONSTRAINTS:
+
+    Required culprit ID: ${constraints.culpritId}
+    Required clue IDs: ${constraints.requiredEvidenceIds.join(", ")}
+
+    - The culprit must have exactly the specified culprit ID.
+    - Do not choose a different culprit ID.
+    - Use all specified required clue IDs.
+    - Do not replace, add or omit required clue IDs.
+    - Design the hidden truth and evidence around these constraints.
+    - These selections are mandatory, not suggestions.
 
     HIDDEN TRUTH:
 
@@ -50,13 +64,12 @@ export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan
     - The culprit's private truth must explicitly establish
       their responsibility for the murder.
     - Innocent suspects may conceal unrelated secrets.
-    - Vary the culprit ID between different mysteries.
 
     REQUIRED CLUE PLANNING:
 
     - Create exactly ${config.requiredEvidence} required clues.
-    - Each clue must have a unique evidence ID between
-      e1 and e${config.evidence}.
+    - Each required clue must use one of the backend-selected evidence IDs.
+    - Every backend-selected evidence ID must be used exactly once.
     - Every required clue must describe a discoverable fact.
     - Explain what each individual fact logically establishes.
     - Required clues must collectively distinguish the culprit
@@ -158,6 +171,18 @@ export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan
 
   if (clueIds.size !== config.requiredEvidence || !plan.requiredClues.every((clue) => availableEvidenceIds.has(clue.id))) {
     throw new Error("Invalid planned clue IDs");
+  }
+
+  // Verify backend-selected culprit
+  if (plan.culpritId !== constraints.culpritId) {
+    throw new Error("Planned culprit differs from backend selection");
+  }
+
+  // Verify backend-selected required clues
+  const expectedClueIds = new Set(constraints.requiredEvidenceIds);
+
+  if (clueIds.size !== expectedClueIds.size || ![...expectedClueIds].every((id) => clueIds.has(id))) {
+    throw new Error("Planned required clues differ from backend selection");
   }
 
   return plan;
