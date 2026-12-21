@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import { generateCase } from "../services/caseGeneration.service";
 import { reviewCase } from "../services/caseReview.service";
 import { solveCase } from "../services/caseDetective.service";
+import { generateCaseDirect } from "../services/caseDirectGeneration.service";
 
 dotenv.config();
 
@@ -18,7 +19,11 @@ async function testCaseGeneration() {
 
     const startTime = Date.now();
 
-    const generatedCase = await generateCase(difficulty);
+    const useDirectGenerator = process.argv.includes("--direct");
+
+    console.log(`Generation mode: ${useDirectGenerator ? "DIRECT" : "PLANNER + GENERATOR"}`);
+
+    const generatedCase = useDirectGenerator ? await generateCaseDirect(difficulty) : await generateCase(difficulty);
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
 
@@ -95,6 +100,13 @@ async function testCaseGeneration() {
     const approved = review.isValid && correctlySolved;
 
     console.log("Final status:", approved ? "APPROVED" : "REJECTED");
+    console.log("\nINDIVIDUAL QUALITY CHECKS");
+    console.log("------------------------------");
+
+    for (const [name, check] of Object.entries(review.checks)) {
+      console.log(`${name}: ${check.passed ? "PASSED" : "FAILED"}`);
+      console.log(`Reasoning: ${check.reasoning}\n`);
+    }
   } catch (error) {
     console.error("Case generation test failed:", error);
 
