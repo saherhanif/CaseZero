@@ -1,0 +1,200 @@
+{
+  "title": "Murder at Maplewood Library",
+  "description": "Eleanor Briggs, the beloved head librarian of Maplewood Public Library, was found dead late on a Friday evening. What seemed like a tragic accident soon unraveled into a complex case involving financial misconduct, tangled relationships, and a desperate act to keep secrets buried. With multiple staff and volunteers present during the library's after-hours, it’s up to you to sift through conflicting alibis and subtle clues to reveal who had the most to gain from Eleanor’s silence.",
+  "difficulty": "medium",
+  "victim": {
+    "name": "Eleanor Briggs",
+    "age": 58,
+    "occupation": "Head Librarian",
+    "description": "A dedicated and respected head librarian known for her commitment to preserving the library and serving the community. Recently discovered some troubling financial irregularities in the Friends of Maplewood Library accounts."
+  },
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Mark Evans",
+      "age": 45,
+      "occupation": "Library Custodian",
+      "relationship": "Staff colleague",
+      "description": "A diligent custodian who takes pride in maintaining the library. Friendly but somewhat reserved, hoping for a promotion to head custodian.",
+      "personality": "Conscientious and earnest, occasionally anxious about his future at the library.",
+      "alibi": "Claims to have been cleaning the east wing alone from 7:00 PM to 8:30 PM, though he admits stepping away near the main desk briefly around 7:40 PM.",
+      "secret": "Mark desired a promotion which he thought Eleanor might influence but had no direct conflicts with her.",
+      "knowledge": [
+        "He knew Eleanor was actively auditing library operations.",
+        "Saw Daniel acting nervously near the staff room earlier that evening."
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "Linda Smith",
+      "age": 39,
+      "occupation": "Volunteer Coordinator",
+      "relationship": "Staff colleague",
+      "description": "Organizes volunteer schedules and events. Outwardly dependable and organized, but secretly struggling with a hidden gambling debt.",
+      "personality": "Organized, pragmatic, but under personal stress she does not reveal to colleagues.",
+      "alibi": "Says she was working on volunteer schedules in the main office between 7:00 PM and 8:30 PM.",
+      "secret": "Keeps minor gambling debts secret, worried about judgment if discovered.",
+      "knowledge": ["Confirmed seeing Daniel enter at 7:30 PM alone.", "Heard raised voices near the back office but didn't see who."]
+    },
+    {
+      "id": "s3",
+      "name": "Jason Clark",
+      "age": 52,
+      "occupation": "Local Author and Frequent Patron",
+      "relationship": "Library patron and occasional acquaintance of Eleanor",
+      "description": "A local writer with some public disputes over overdue book fines with Eleanor in the past. Has a tendency to be irritable about rules but respected as part of the community.",
+      "personality": "Outspoken and occasionally confrontational, but genuine about his passion for literature.",
+      "alibi": "Claims to have been outside on a phone call from 7:15 PM to 7:45 PM; returned briefly inside from 7:50 PM to 8:00 PM before leaving.",
+      "secret": "Still annoyed by Eleanor's enforcement of fines, causing some tension.",
+      "knowledge": [
+        "Was aware of Eleanor's recent financial audit efforts due to library meetings.",
+        "No interaction with victim during his brief return inside."
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "Sophie Turner",
+      "age": 26,
+      "occupation": "Librarian Assistant",
+      "relationship": "Staff colleague",
+      "description": "Newer assistant who was overwhelmed by the workload. She planned to quit soon due to stress unrelated to the case.",
+      "personality": "Nervous, polite and somewhat withdrawn, eager to avoid conflict.",
+      "alibi": "States she was shelving books in the children’s section from 7:00 PM to 8:30 PM but left to grab coffee between 7:40 PM and 7:55 PM.",
+      "secret": "Planned to resign due to workload pressures, unrelated to the murder.",
+      "knowledge": [
+        "Saw Daniel near the back office vending machine around 7:50 PM.",
+        "Heard a loud noise around 7:45 PM but assumed it was an accident."
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "Daniel Hughes",
+      "age": 41,
+      "occupation": "Assistant Treasurer, Friends of Maplewood Library",
+      "relationship": "Volunteer and financial overseer",
+      "description": "Trusted assistant treasurer responsible for managing funds of the library’s friends group. Behind the scenes, he has been embezzling library funds and feared discovery.",
+      "personality": "Calm and seemingly professional, but secretly anxious and deceptive.",
+      "alibi": "Claims to have been attending a staff meeting in the community room from 7:00 PM to 8:30 PM, though no meeting actually took place.",
+      "secret": "Killed Eleanor during their private meeting after she confronted him about embezzlement, fearing exposure would end his career and lead to prosecution.",
+      "knowledge": [
+        "Knew Eleanor uncovered the discrepancies and planned to report him.",
+        "Was in the back office area at time of incident, evidenced by voucher and fingerprints."
+      ]
+    }
+  ],
+  "locations": [
+    {
+      "id": "l1",
+      "name": "Main Desk",
+      "description": "The central hub of the library where patrons check out and return books."
+    },
+    {
+      "id": "l2",
+      "name": "East Wing",
+      "description": "Area housing the adult non-fiction collection and study desks."
+    },
+    {
+      "id": "l3",
+      "name": "Main Office",
+      "description": "Library administrative office with desks and computer workstations."
+    },
+    {
+      "id": "l4",
+      "name": "Children’s Section",
+      "description": "Bright and colorful section dedicated to children’s books, with low shelves."
+    },
+    {
+      "id": "l5",
+      "name": "Back Office",
+      "description": "Restricted area used for staff activities, office supplies, and storage."
+    },
+    {
+      "id": "l6",
+      "name": "Community Room",
+      "description": "Multipurpose room used for staff meetings and local events."
+    },
+    {
+      "id": "l7",
+      "name": "Library Lobby",
+      "description": "Entrance and exit area with seating and library information boards."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "name": "Security Camera Footage (East Wing)",
+      "description": "Video shows Mark Evans cleaning the east wing at 7:10 PM, leaving briefly near the main desk between 7:40 PM and 7:50 PM, with no suspicious activity recorded.",
+      "locationId": "l2",
+      "significance": "Confirms Mark’s partial alibi and shows no signs of wrongdoing."
+    },
+    {
+      "id": "e2",
+      "name": "Computer Logs (Main Office)",
+      "description": "Records indicate Linda Smith logged into the scheduling system and handled volunteer emails continuously from 7:00 PM to 8:30 PM.",
+      "locationId": "l3",
+      "significance": "Supports Linda’s claimed alibi."
+    },
+    {
+      "id": "e3",
+      "name": "Phone Call Records",
+      "description": "Jason Clark’s phone records verify a call outside the library from 7:15 PM to 7:45 PM; volunteer witnesses him briefly entering the library between 7:50 PM and 8:00 PM.",
+      "locationId": "l7",
+      "significance": "Partially confirms Jason’s alibi and presence in multiple locations."
+    },
+    {
+      "id": "e4",
+      "name": "Financial Audit Documents",
+      "description": "Discovered in Eleanor’s office, these reports reveal discrepancies in Friends of Maplewood Library financial records implicating Daniel Hughes.",
+      "locationId": "l3",
+      "significance": "Establishes Daniel’s strong financial motive."
+    },
+    {
+      "id": "e5",
+      "name": "Coffee Shop Receipt",
+      "description": "Receipt shows Sophie Turner purchased coffee at 7:42 PM from a nearby café located just outside the library’s front entrance.",
+      "locationId": "l7",
+      "significance": "Corroborates Sophie’s brief absence from shelving duties."
+    },
+    {
+      "id": "e6",
+      "name": "Coffee Cup with Fingerprints",
+      "description": "A spilled coffee cup found near the back office entrance bears fingerprints matching Daniel Hughes.",
+      "locationId": "l5",
+      "significance": "Places Daniel at the critical crime scene."
+    },
+    {
+      "id": "e7",
+      "name": "Volunteer Testimony",
+      "description": "Volunteer heard a loud noise near the staff room at 7:45 PM but did not see anyone there upon checking.",
+      "locationId": "l5",
+      "significance": "Indicates the time of disturbance consistent with the murder event."
+    },
+    {
+      "id": "e8",
+      "name": "Vending Machine Receipt",
+      "description": "A vending machine receipt stamped at 7:50 PM found on the floor near the back office area, confirming Daniel’s presence.",
+      "locationId": "l5",
+      "significance": "Directly contradicts Daniel’s alibi and shows his exact location during the incident timeframe."
+    },
+    {
+      "id": "e9",
+      "name": "Surveillance Footage (Library Entrance)",
+      "description": "Shows Daniel entering alone at 7:30 PM and not leaving until after 8:30 PM; no meeting or other staff are seen joining him in the community room.",
+      "locationId": "l7",
+      "significance": "Disproves Daniel’s claimed staff meeting alibi."
+    },
+    {
+      "id": "e10",
+      "name": "Fingerprint Analysis Report",
+      "description": "Fingerprint tests confirm Daniel’s prints on the coffee cup near the back office and on three other items in that vicinity.",
+      "locationId": "l5",
+      "significance": "Links Daniel physically to the murder location."
+    }
+  ],
+  "solution": {
+    "culpritId": "s5",
+    "motive": "Eleanor discovered that the culprit had been embezzling library funds and planned to report her, threatening the culprit’s career and freedom.",
+    "explanation": "Daniel Hughes fabricated an alibi claiming he was at a staff meeting which never occurred. Evidence including vending machine and coffee cup receipts timestamped during the critical period place him alone near the back office, where Eleanor was found injured. The financial audit discovered in Eleanor’s office reveals Daniel’s motive to prevent exposure of his theft. Fingerprint analysis on the coffee cup and other items at the scene confirms his physical presence. Other suspects’ alibis are substantiated by security footage, computer logs, and receipts, and while some had unrelated secrets or tensions with Eleanor, none had both motive and opportunity. Loud noise testimony aligns with the murder time but witnesses saw no one else near the scene. The vending receipt, fingerprint evidence, false meeting claim, and financial documents collectively prove Daniel’s guilt beyond reasonable doubt. Other suspects’ claims are either verified or lack motive and presence to implicate them, making Daniel the sole culprit.",
+    "requiredEvidenceIds": ["e4", "e8", "e9", "e10"]
+  }
+}

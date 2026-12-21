@@ -10,7 +10,8 @@
     "seed": "tsx src/data/seed.ts",
     "test:case": "tsx src/data/testCaseGeneration.ts",
     "test:plan": "tsx src/data/testCasePlanning.ts",
-    "test:randomization": "tsx src/data/testCaseRandomization.ts"
+    "test:randomization": "tsx src/data/testCaseRandomization.ts",
+    "test:repair": "tsx src/data/testCaseRepair.ts"
   },
   "keywords": [],
   "author": "",
