@@ -124,6 +124,23 @@ export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> 
     - Evidence IDs must follow e1, e2, e3 and so on.
     - All IDs must be unique within their respective arrays.
 
+    REQUIRED EVIDENCE DESIGN:
+
+    - Treat the required evidence as a complete logical foundation
+      for the solution.
+    - Essential facts must be present in the required evidence set.
+    - If a deduction depends on comparing timestamps, the required
+      evidence must establish that the timestamps are comparable.
+    - If a deduction depends on exclusive presence at a location,
+      the evidence must establish that exclusivity.
+    - Clearly distinguish direct observations from interpretations.
+    - Do not rely on unrelated evidence to complete an otherwise
+      unsupported deduction.
+    - Optional evidence should strengthen the investigation,
+      explain red herrings or provide additional context.
+    - Private secrets unrelated to the central crime may be
+      discovered through suspect interrogation.
+
     FINAL QUALITY CHECK:
 
     Before returning the case, verify that:

@@ -56,6 +56,14 @@ export async function repairCase(originalCase: Case, issues: string[], detective
     - Do not treat motive alone as proof of guilt.
     - Do not treat unverified alibis as confirmed.
     - Do not introduce new contradictions.
+    - If required evidence depends on an essential fact from optional
+      evidence, incorporate that fact into an existing required clue.
+    - Preserve the original required evidence IDs.
+    - Do not remove unrelated private secrets simply to prevent
+      public information disclosure.
+    - Instead, move or retain that information in private fields.
+    - Allow unrelated secrets to be discovered through interrogations.
+    - Do not introduce unsupported conclusions when correcting evidence.
 
     PUBLIC INFORMATION RULES:
 

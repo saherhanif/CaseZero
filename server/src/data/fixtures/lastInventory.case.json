@@ -1,0 +1,197 @@
+{
+  "title": "The Last Inventory",
+  "description": "An auditor is found dead in the archive of the fictional Bellwether Conservatory shortly after a contentious inventory review. Five people were in the building, and more than one has reason to conceal where they were.",
+  "difficulty": "medium",
+  "victim": {
+    "name": "Elias Wren",
+    "age": 52,
+    "occupation": "Independent collections auditor",
+    "description": "A meticulous auditor hired to review the conservatory's collection and financial records."
+  },
+  "suspects": [
+    {
+      "id": "s1",
+      "name": "Nora Vale",
+      "age": 46,
+      "occupation": "Conservatory director",
+      "relationship": "Elias's client",
+      "description": "The director responsible for the conservatory's operations and public reputation.",
+      "personality": "Composed, diplomatic and protective of her institution.",
+      "alibi": "She says she was in the lobby from 9:10 to 9:15.",
+      "secret": "She privately sought an emergency loan to cover the conservatory's operating expenses.",
+      "knowledge": ["Elias had asked the board to meet at 9:15.", "She remained in the lobby between 9:10 and 9:15."]
+    },
+    {
+      "id": "s2",
+      "name": "Owen Pike",
+      "age": 39,
+      "occupation": "Collections handler",
+      "relationship": "Elias questioned him during the inventory",
+      "description": "A handler who moves and maintains the conservatory's collection.",
+      "personality": "Blunt, hardworking and quick to become defensive.",
+      "alibi": "He says he was at the loading dock from 9:10 to 9:15.",
+      "secret": "He failed to report damage he accidentally caused to an exhibit case.",
+      "knowledge": ["He argued with Elias about the damaged case at 8:55.", "He remained at the loading dock between 9:10 and 9:15."]
+    },
+    {
+      "id": "s3",
+      "name": "Mara Senn",
+      "age": 43,
+      "occupation": "Finance manager",
+      "relationship": "Elias was reviewing records maintained by her department",
+      "description": "The manager responsible for the conservatory's accounts and financial reporting.",
+      "personality": "Precise, self-assured and impatient with interruptions.",
+      "alibi": "She says she was alone in the kitchen from 9:10 to 9:15.",
+      "secret": "She falsified sale records to divert conservatory funds. When Elias discovered the records, she struck him in the archive, causing his death.",
+      "knowledge": [
+        "Elias had found the altered sale records and intended to show them to the board.",
+        "She entered the archive at 9:11:40 and left at 9:14:10."
+      ]
+    },
+    {
+      "id": "s4",
+      "name": "Tess Arlow",
+      "age": 31,
+      "occupation": "Horticultural technician",
+      "relationship": "Elias had interviewed her about collection procedures",
+      "description": "A technician who cares for the conservatory's living specimens.",
+      "personality": "Cheerful, inventive and easily embarrassed.",
+      "alibi": "She says she was in the gallery from 9:10 to 9:15.",
+      "secret": "She was tending personal seedlings in the greenhouse without permission.",
+      "knowledge": [
+        "She remained in the greenhouse between 9:10 and 9:15.",
+        "She gave a false alibi because she feared being disciplined over the seedlings."
+      ]
+    },
+    {
+      "id": "s5",
+      "name": "Ivo Calder",
+      "age": 57,
+      "occupation": "Exhibition designer",
+      "relationship": "Elias was auditing an exhibition Ivo had arranged",
+      "description": "A designer overseeing the presentation of the current exhibition.",
+      "personality": "Imaginative, sociable and particular about details.",
+      "alibi": "He says he was in the gallery from 9:10 to 9:15.",
+      "secret": "He secretly submitted a design proposal to a rival institution.",
+      "knowledge": [
+        "He visited the archive the previous evening while preparing exhibition labels.",
+        "He remained in the gallery between 9:10 and 9:15."
+      ]
+    }
+  ],
+  "locations": [
+    {
+      "id": "l1",
+      "name": "Archive",
+      "description": "A compact records room with one door and no other accessible exit."
+    },
+    {
+      "id": "l2",
+      "name": "Lobby",
+      "description": "The conservatory's entrance and reception area."
+    },
+    {
+      "id": "l3",
+      "name": "Loading Dock",
+      "description": "A sheltered delivery area used by collection handlers."
+    },
+    {
+      "id": "l4",
+      "name": "Greenhouse",
+      "description": "A warm working space lined with benches and plant trays."
+    },
+    {
+      "id": "l5",
+      "name": "Gallery",
+      "description": "The main exhibition room, currently arranged for an inventory review."
+    },
+    {
+      "id": "l6",
+      "name": "Kitchen",
+      "description": "A small staff kitchen adjoining the administrative corridor."
+    },
+    {
+      "id": "l7",
+      "name": "Administrative Office",
+      "description": "A shared office containing workstations and the building's security monitors."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "name": "Archive desk recording and medical report",
+      "description": "An authenticated recording from a tablet on the archive desk shows Elias alive and speaking normally at 9:12:52. At 9:13:08, he receives a fatal injury from a person outside the camera frame. The medical examiner confirms that the recorded injury caused his death. The recording timestamps have been verified against the archive security camera clock.",
+      "locationId": "l1",
+      "significance": "Establishes the exact time of the fatal incident independently of assumptions about wearable pulse readings."
+    },
+    {
+      "id": "e2",
+      "name": "Seedling notebook",
+      "description": "A notebook beside several seedling trays bears Tess's name. Its latest entry describes caring for her personal seedlings that morning despite the conservatory's rule against using greenhouse space for private projects.",
+      "locationId": "l4",
+      "significance": "It explains why Tess might conceal a greenhouse visit without connecting her to Elias's death."
+    },
+    {
+      "id": "e3",
+      "name": "Recorded argument",
+      "description": "An 8:55 recording from the gallery captures Owen telling Elias, 'I won't let you ruin me over that case.' Elias replies that the damaged exhibit case must be reported.",
+      "locationId": "l5",
+      "significance": "Owen had a dispute with Elias, but the recording concerns a damaged exhibit case."
+    },
+    {
+      "id": "e4",
+      "name": "Lobby transaction slip",
+      "description": "A reception transaction slip bearing Nora's name is timestamped 9:09.",
+      "locationId": "l2",
+      "significance": "It places a transaction under Nora's name before the incident, but does not establish where she remained afterward."
+    },
+    {
+      "id": "e5",
+      "name": "Coffee cup",
+      "description": "A cup bearing Mara's name sits by the kitchen sink. A staff member recalls seeing it there earlier that morning but cannot say when Mara last used it.",
+      "locationId": "l6",
+      "significance": "The cup does not establish Mara's whereabouts during the fatal window."
+    },
+    {
+      "id": "e6",
+      "name": "Archive-door footage",
+      "description": "A recorded room inspection confirms the archive was empty at 9:10 PM. Uninterrupted footage of its sole door from 9:10 to 9:15 shows Elias entering at 9:11:15 and Mara entering at 9:11:40. Mara leaves at 9:14:10. No other person enters or leaves during the recorded period. The identities and timestamps have been verified.",
+      "locationId": "l7",
+      "significance": "Establishes that Mara was the only other person inside the archive when the fatal incident occurred."
+    },
+    {
+      "id": "e7",
+      "name": "Scarf and prior-evening footage",
+      "description": "Ivo's scarf is draped over an archive chair. Security footage from the previous evening shows him entering the archive wearing it and leaving without it.",
+      "locationId": "l1",
+      "significance": "The scarf can be accounted for by Ivo's earlier visit and does not establish his presence during the incident."
+    },
+    {
+      "id": "e8",
+      "name": "Four continuous security feeds",
+      "description": "Uninterrupted, synchronized footage from 9:10 to 9:15 clearly shows Nora in the lobby, Owen at the loading dock, Tess in the greenhouse and Ivo in the gallery. Each remains visible in the respective feed throughout that period.",
+      "locationId": "l7",
+      "significance": "The footage verifies the other four suspects' whereabouts during the fatal window and contradicts Tess's claimed gallery alibi."
+    },
+    {
+      "id": "e9",
+      "name": "Clock synchronization report",
+      "description": "A system diagnostic confirms that the security cameras and archive desk recording used the same verified time reference throughout the investigation's relevant period.",
+      "locationId": "l7",
+      "significance": "Independently corroborates the already verified timestamps of the required recordings."
+    },
+    {
+      "id": "e10",
+      "name": "Audit envelope",
+      "description": "An envelope addressed to the board contains altered sale records, a financial instruction signed by Mara, and verified transaction records establishing that conservatory funds were diverted into an account controlled by her. Elias's attached note confirms he intended to present these findings at the 9:15 board meeting.",
+      "locationId": "l1",
+      "significance": "Establishes Mara's financial misconduct and her motive to prevent Elias from presenting the findings to the board."
+    }
+  ],
+  "solution": {
+    "culpritId": "s3",
+    "motive": "Mara wanted to prevent Elias from exposing her falsification of sale records and diversion of conservatory funds.",
+    "explanation": "The archive inspection and continuous doorway footage (e6) establish that the room was empty at 9:10 before Elias and Mara entered. No other person entered during the relevant period. The authenticated desk recording and medical findings (e1) establish that Elias received the fatal injury at 9:13:08, while Mara was the only other person in the archive. Both recordings have verified comparable timestamps. The continuous security feeds (e8) independently establish that all four other suspects were elsewhere throughout the incident. The audit envelope (e10) establishes Mara's financial misconduct and her motive to silence Elias before the board meeting. Mara's claimed kitchen alibi is contradicted by e6, while her coffee cup (e5) does not establish her whereabouts at the relevant time. Tess lied about being in the gallery because she was tending unauthorized seedlings, as explained by e2 and e8. Owen's argument (e3) concerned a damaged exhibit, but e8 confirms his whereabouts. Nora's transaction slip (e4) is not conclusive on its own, but her alibi is verified by e8. Ivo's scarf is explained by his previous visit (e7), and e8 confirms his alibi. The clock report (e9) provides additional corroboration but is not necessary to establish the solution.",
+    "requiredEvidenceIds": ["e8", "e6", "e10", "e1"]
+  }
+}

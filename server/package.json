@@ -13,7 +13,9 @@
     "test:randomization": "tsx src/data/testCaseRandomization.ts",
     "test:repair": "tsx src/data/testCaseRepair.ts",
     "test:review": "tsx src/data/testCaseReview.ts",
-    "test:review:live": "tsx src/data/testCaseReviewLive.ts"
+    "test:review:live": "tsx src/data/testCaseReviewLive.ts",
+    "test:pipeline": "tsx src/data/testCasePipeline.ts",
+    "test:pipeline:live": "tsx src/data/testCasePipelineLive.ts"
   },
   "keywords": [],
   "author": "",

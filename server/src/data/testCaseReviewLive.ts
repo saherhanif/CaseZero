@@ -11,7 +11,11 @@ dotenv.config();
 
 async function testCaseReviewLive() {
   try {
-    const caseData: Case = JSON.parse(readFileSync("src/data/fixtures/maplewood.case.json", "utf-8"));
+    const positiveTest = process.argv.includes("--positive");
+
+    const fixtureName = positiveTest ? "lastInventory.case.json" : "maplewood.case.json";
+
+    const caseData: Case = JSON.parse(readFileSync(`src/data/fixtures/${fixtureName}`, "utf-8"));
 
     await validateGeneratedCase(caseData, caseData.difficulty);
 
@@ -51,18 +55,29 @@ async function testCaseReviewLive() {
       });
     }
 
-    console.log("\nEXPECTED FAILURE TESTS");
-    console.log("------------------------------");
+    if (positiveTest) {
+      console.log("\nEXPECTED SUCCESS TEST");
+      console.log("------------------------------");
 
-    assert.equal(review.isValid, false, "Reviewer incorrectly approved the case");
+      assert.equal(review.isValid, true, "Reviewer rejected the intended valid case");
 
-    assert.equal(review.checks.privateInformationSafety.passed, false, "Reviewer failed to detect exposed private information");
+      assert.equal(review.issues.length, 0);
 
-    assert.equal(review.checks.alibiConsistency.passed, false, "Reviewer failed to detect the incorrect alibi");
+      console.log("Expected success test passed!");
+    } else {
+      console.log("\nEXPECTED FAILURE TESTS");
+      console.log("------------------------------");
 
-    assert.equal(review.checks.solutionSupport.passed, false, "Reviewer failed to detect unsupported solution conclusions");
+      assert.equal(review.isValid, false, "Reviewer incorrectly approved the case");
 
-    console.log("All expected failure tests passed!");
+      assert.equal(review.checks.privateInformationSafety.passed, false, "Reviewer failed to detect exposed private information");
+
+      assert.equal(review.checks.alibiConsistency.passed, false, "Reviewer failed to detect the incorrect alibi");
+
+      assert.equal(review.checks.solutionSupport.passed, false, "Reviewer failed to detect unsupported solution conclusions");
+
+      console.log("All expected failure tests passed!");
+    }
   } catch (error) {
     console.error("Live case review test failed:", error);
 

@@ -73,6 +73,21 @@ export async function reviewCase(caseData: Case): Promise<CaseReview> {
 
     Do not assume the official solution is correct.
     Do not approve a check unless the submitted facts support it.
+    
+    GAMEPLAY CONTEXT:
+
+    - Players can explore locations and collect physical or digital evidence.
+    - Players can interrogate suspects through live conversations.
+    - Suspects have private secrets and personal knowledge.
+    - Suspects may reveal their private information gradually
+      during interrogation.
+    - Unrelated personal secrets do not require dedicated physical
+      evidence items if the suspect can reveal them in conversation.
+    - Do not reject a case merely because a nonessential secret
+      has no corresponding evidence item.
+    - Information essential to establishing the culprit's guilt
+      must be supported by discoverable evidence.
+    - A possible confession must not compensate for insufficient evidence.
 
     QUALITY CHECKS:
 
@@ -104,18 +119,35 @@ export async function reviewCase(caseData: Case): Promise<CaseReview> {
     - Reject invented evidence or unsupported assumptions.
 
     6. privateInformationSafety
+
     - Public suspect descriptions, relationships and personality
-      fields must not reveal information intended to remain secret.
-    - Private information should be discoverable through gameplay.
+      fields must not expose information intended to remain secret.
+    - Claimed alibis must not reveal their own falsehood.
     - Public descriptions must not directly reveal the culprit.
+    - Unrelated secrets may remain in private character profiles
+      and become discoverable through interrogation.
+    - Do not require dedicated physical evidence for every
+      private character secret.
+    - Evaluate information disclosure separately from
+      evidence sufficiency.
 
     7. requiredEvidenceSufficiency
-    - Examine every required evidence ID.
-    - Required evidence must collectively support identifying
-      the intended culprit when considered alongside public case
-      information and claimed alibis.
-    - Additional evidence may reinforce the deduction but must not
-      be essential to an otherwise unsupported accusation.
+
+    - Examine every required evidence ID independently.
+    - Determine what each required clue actually establishes.
+    - Required clues must collectively support identifying
+      the intended culprit alongside public case information
+      and claimed alibis.
+    - Essential timing, identity and location facts must be supported
+      by the required evidence.
+    - Identify any essential conclusion that relies exclusively
+      on a non-required evidence item.
+    - Additional evidence may corroborate deductions,
+      explain unrelated secrets or provide red herrings.
+    - Additional evidence must not compensate for missing
+      essential facts in the required evidence set.
+    - Do not reject a case simply because optional evidence
+      provides additional useful information.
 
     8. difficultyAccuracy
     - The mystery must match its selected difficulty.
