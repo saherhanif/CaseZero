@@ -7,6 +7,7 @@ import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { generateCaseConstraints } from "./caseRandomization.service";
 import { validateGeneratedCase } from "./caseValidation.service";
+import { recordAIUsage } from "./aiUsage.service";
 
 export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> {
   const openai = new OpenAI({
@@ -186,9 +187,7 @@ export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> 
     store: false
   });
 
-  console.log("\nDIRECT GENERATOR TOKEN USAGE");
-  console.log(response.usage);
-
+  recordAIUsage("direct-generation", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (response.status !== "completed" || !output) {

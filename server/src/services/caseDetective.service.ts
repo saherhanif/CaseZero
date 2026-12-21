@@ -2,6 +2,7 @@ import OpenAI from "openai";
 
 import type { Case } from "../types/case.types";
 import type { DetectiveResult } from "../types/caseDetective.types";
+import { recordAIUsage } from "./aiUsage.service";
 
 export async function solveCase(caseData: Case): Promise<DetectiveResult> {
   const openai = new OpenAI({
@@ -116,6 +117,8 @@ export async function solveCase(caseData: Case): Promise<DetectiveResult> {
     max_output_tokens: 1500,
     store: false
   });
+
+  recordAIUsage("case-detective", response.model, response.usage);
 
   const output = response.output_text.trim();
 

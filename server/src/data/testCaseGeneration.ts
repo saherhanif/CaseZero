@@ -4,6 +4,7 @@ import { generateCase } from "../services/caseGeneration.service";
 import { reviewCase } from "../services/caseReview.service";
 import { solveCase } from "../services/caseDetective.service";
 import { generateCaseDirect } from "../services/caseDirectGeneration.service";
+import { printAIUsageSummary } from "../services/aiUsage.service";
 
 dotenv.config();
 
@@ -111,6 +112,8 @@ async function testCaseGeneration() {
     console.error("Case generation test failed:", error);
 
     process.exitCode = 1;
+  } finally {
+    printAIUsageSummary();
   }
 }
 

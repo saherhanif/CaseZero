@@ -6,6 +6,7 @@ import type { CasePlan } from "../types/casePlan.types";
 import { difficultyConfig } from "../data/difficulty.config";
 import { casePlanSchema } from "../data/caseGeneration.schema";
 import { generateCaseConstraints } from "./caseRandomization.service";
+import { recordAIUsage } from "./aiUsage.service";
 
 export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan> {
   const openai = new OpenAI({
@@ -137,6 +138,7 @@ export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan
     store: false
   });
 
+  recordAIUsage("case-planning", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (response.status !== "completed" || !output) {

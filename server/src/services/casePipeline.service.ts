@@ -1,13 +1,28 @@
-import type { Difficulty } from "../types/case.types";
+import type { Case, Difficulty } from "../types/case.types";
 import type { DetectiveResult } from "../types/caseDetective.types";
 
 import type { CasePipelineOptions, CasePipelineResult, CasePipelineDependencies } from "../types/casePipeline.types";
+import type { CaseReview } from "../types/caseReview.types";
 
 import { generateCase } from "./caseGeneration.service";
 import { generateCaseDirect } from "./caseDirectGeneration.service";
 import { reviewCase } from "./caseReview.service";
 import { solveCase } from "./caseDetective.service";
 import { repairCase } from "./caseRepair.service";
+
+export class CasePipelineApprovalError extends Error {
+  constructor(
+    public readonly caseData: Case,
+    public readonly review: CaseReview,
+    public readonly issues: string[],
+    public readonly repairAttempts: number,
+    public readonly detectiveResult?: DetectiveResult
+  ) {
+    super(`Failed to approve case after ${repairAttempts} repair attempt(s)`);
+
+    this.name = "CasePipelineApprovalError";
+  }
+}
 
 const defaultDependencies: CasePipelineDependencies = {
   generateCase,
@@ -67,7 +82,7 @@ export async function generateApprovedCase(
 
     // Prevent unlimited repair attempts
     if (repairAttempts === maxRepairAttempts) {
-      throw new Error(`Failed to approve case after ${repairAttempts} repair attempt(s)`);
+      throw new CasePipelineApprovalError(caseData, review, issues, repairAttempts, detectiveResult);
     }
 
     // Repair the rejected case

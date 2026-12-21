@@ -3,6 +3,7 @@ import type { Suspect } from "../types/case.types";
 import type { Message, SuspectResponse } from "../types/interrogation.types";
 import type { HintContext } from "../types/hint.types";
 import type { MotiveEvaluationContext } from "../types/accusation.types";
+import { recordAIUsage } from "./aiUsage.service";
 
 export async function interrogateSuspect(question: string) {
   const openai = new OpenAI({
@@ -30,6 +31,7 @@ export async function interrogateSuspect(question: string) {
     max_output_tokens: 200
   });
 
+  recordAIUsage("legacy-interrogation", response.model, response.usage);
   return response.output_text;
 }
 
@@ -172,6 +174,7 @@ export async function generateSuspectResponse(
     store: false
   });
 
+  recordAIUsage("suspect-interrogation", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (!output) {
@@ -227,6 +230,7 @@ export async function generateHint(context: HintContext): Promise<string> {
     store: false
   });
 
+  recordAIUsage("investigation-hint", response.model, response.usage);
   const hint = response.output_text.trim();
 
   if (response.status !== "completed" || !hint) {
@@ -278,7 +282,7 @@ export async function evaluateMotive(context: MotiveEvaluationContext): Promise<
     max_output_tokens: 100,
     store: false
   });
-
+  recordAIUsage("motive-evaluation", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (response.status !== "completed" || !output) {

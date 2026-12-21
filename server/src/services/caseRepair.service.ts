@@ -6,6 +6,7 @@ import type { DetectiveResult } from "../types/caseDetective.types";
 import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { validateGeneratedCase } from "./caseValidation.service";
+import { recordAIUsage } from "./aiUsage.service";
 
 export async function repairCase(originalCase: Case, issues: string[], detectiveResult?: DetectiveResult): Promise<Case> {
   if (issues.length === 0 && !detectiveResult) {
@@ -107,6 +108,7 @@ export async function repairCase(originalCase: Case, issues: string[], detective
     store: false
   });
 
+  recordAIUsage("case-repair", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (response.status !== "completed" || !output) {

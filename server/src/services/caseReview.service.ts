@@ -6,6 +6,7 @@ import type { CaseReview, CaseReviewChecks } from "../types/caseReview.types";
 import { caseReviewCheckNames } from "../types/caseReview.types";
 
 import { caseReviewSchema } from "../data/caseReview.schema";
+import { recordAIUsage } from "./aiUsage.service";
 
 export function evaluateCaseReview(raw: unknown): CaseReview {
   if (!raw || typeof raw !== "object") {
@@ -206,6 +207,7 @@ export async function reviewCase(caseData: Case): Promise<CaseReview> {
     store: false
   });
 
+  recordAIUsage("case-review", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (response.status !== "completed" || !output) {

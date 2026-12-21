@@ -7,6 +7,7 @@ import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { validateGeneratedCase } from "./caseValidation.service";
 import { generateCasePlan } from "./casePlanning.service";
+import { recordAIUsage } from "./aiUsage.service";
 
 export async function generateCase(difficulty: Difficulty): Promise<Case> {
   const openai = new OpenAI({
@@ -173,6 +174,7 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
     store: false
   });
 
+  recordAIUsage("case-generation", response.model, response.usage);
   const output = response.output_text.trim();
 
   if (response.status !== "completed" || !output) {
