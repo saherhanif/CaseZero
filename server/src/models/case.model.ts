@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import type { Case } from "../types/case.types";
+import type { StoredCase, CaseLibraryMetadata } from "../types/case.types";
 
 const victimSchema = new Schema(
   {
@@ -60,7 +60,51 @@ const solutionSchema = new Schema(
   { _id: false }
 );
 
-const caseSchema = new Schema<Case>(
+const caseLibrarySchema = new Schema<CaseLibraryMetadata>(
+  {
+    source: {
+      type: String,
+      enum: ["handcrafted", "planned", "direct"],
+      required: true
+    },
+
+    fingerprint: {
+      type: String,
+      match: /^[a-f0-9]{64}$/
+    },
+    approvalStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      required: true,
+      default: "pending"
+    },
+    generationModel: {
+      type: String
+    },
+    qualityScore: {
+      type: Number,
+      min: 0,
+      max: 100,
+      validate: Number.isInteger
+    },
+    approvedAt: {
+      type: Date
+    },
+    timesPlayed: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: Number.isInteger
+    },
+    isAvailable: {
+      type: Boolean,
+      default: false
+    }
+  },
+  { _id: false }
+);
+
+const caseSchema = new Schema<StoredCase>(
   {
     title: {
       type: String,
@@ -95,6 +139,10 @@ const caseSchema = new Schema<Case>(
       type: solutionSchema,
       required: true,
       select: false
+    },
+    library: {
+      type: caseLibrarySchema,
+      default: undefined
     }
   },
   {
@@ -102,4 +150,20 @@ const caseSchema = new Schema<Case>(
   }
 );
 
-export default mongoose.model<Case>("Case", caseSchema);
+caseSchema.index({
+  difficulty: 1,
+  "library.approvalStatus": 1,
+  "library.isAvailable": 1
+});
+
+caseSchema.index(
+  { "library.fingerprint": 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      "library.fingerprint": { $type: "string" }
+    }
+  }
+);
+
+export default mongoose.model<StoredCase>("Case", caseSchema);

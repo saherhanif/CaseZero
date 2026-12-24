@@ -16,7 +16,10 @@
     "test:review:live": "tsx src/data/testCaseReviewLive.ts",
     "test:pipeline": "tsx src/data/testCasePipeline.ts",
     "test:pipeline:live": "tsx src/data/testCasePipelineLive.ts",
-    "test:usage": "tsx src/data/testAIUsage.ts"
+    "test:usage": "tsx src/data/testAIUsage.ts",
+    "test:fingerprint": "tsx src/data/testCaseFingerprint.ts",
+    "case:import": "tsx src/data/importCase.ts",
+    "test:library": "tsx src/data/testCaseLibrary.ts"
   },
   "keywords": [],
   "author": "",

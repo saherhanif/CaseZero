@@ -51,3 +51,29 @@ export interface Case {
   locations: Location[];
   solution: Solution;
 }
+
+export type CaseApprovalStatus = "pending" | "approved" | "rejected";
+
+export type CaseSource = "handcrafted" | "planned" | "direct";
+
+export interface CaseLibraryMetadata {
+  source: CaseSource;
+  fingerprint?: string;
+  approvalStatus: CaseApprovalStatus;
+  generationModel?: string;
+  qualityScore?: number;
+  approvedAt?: Date;
+  timesPlayed: number;
+  isAvailable: boolean;
+}
+
+export interface StoredCase extends Case {
+  library?: CaseLibraryMetadata;
+}
+
+export interface ApprovedCaseOptions {
+  source: CaseSource;
+  generationModel?: string;
+  qualityScore?: number;
+  approvedAt?: Date;
+}
