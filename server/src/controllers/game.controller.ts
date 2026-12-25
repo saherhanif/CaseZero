@@ -3,21 +3,21 @@ import type { Request, Response } from "express";
 import CaseModel from "../models/case.model";
 import GameModel from "../models/game.model";
 import mongoose from "mongoose";
+import { selectAvailableCase } from "../services/caseLibrary.service";
 
 export async function startGame(req: Request, res: Response) {
   try {
     const { difficulty } = req.body;
 
-    if (!["easy", "medium", "hard"].includes(difficulty)) {
+    if (difficulty !== "easy" && difficulty !== "medium" && difficulty !== "hard") {
       res.status(400).json({
         message: "Invalid difficulty"
       });
       return;
     }
 
-    const selectedCase = await CaseModel.findOne({
-      difficulty
-    });
+    // Randomly select an approved and available case
+    const selectedCase = await selectAvailableCase(difficulty);
 
     if (!selectedCase) {
       res.status(404).json({
@@ -26,10 +26,25 @@ export async function startGame(req: Request, res: Response) {
       return;
     }
 
+    // Create a new investigation
     const game = await GameModel.create({
       caseId: selectedCase._id,
       hintsRemaining: difficulty === "easy" ? -1 : difficulty === "medium" ? 3 : 0
     });
+
+    // Update the case's play counter
+    try {
+      await CaseModel.updateOne(
+        { _id: selectedCase._id },
+        {
+          $inc: {
+            "library.timesPlayed": 1
+          }
+        }
+      );
+    } catch (error) {
+      console.error("Failed to update case play counter:", error);
+    }
 
     res.status(201).json({
       message: "Investigation started successfully",
