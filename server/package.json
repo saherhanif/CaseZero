@@ -19,7 +19,8 @@
     "test:usage": "tsx src/data/testAIUsage.ts",
     "test:fingerprint": "tsx src/data/testCaseFingerprint.ts",
     "case:import": "tsx src/data/importCase.ts",
-    "test:library": "tsx src/data/testCaseLibrary.ts"
+    "test:library": "tsx src/data/testCaseLibrary.ts",
+    "case:generate": "tsx src/data/generateCaseBatch.ts"
   },
   "keywords": [],
   "author": "",
