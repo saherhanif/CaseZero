@@ -66,6 +66,85 @@ export async function repairCase(originalCase: Case, issues: string[], detective
     - Allow unrelated secrets to be discovered through interrogations.
     - Do not introduce unsupported conclusions when correcting evidence.
 
+    REPAIR SCOPE RULES:
+
+    - Prefer the smallest effective correction that resolves
+      all identified issues.
+
+    - Identify whether multiple review failures originate
+      from the same underlying logical problem.
+
+    - When several issues share a common cause, resolve that
+      cause rather than independently rewriting each affected area.
+
+    - If the reviewer identifies a specific missing logical
+      premise, establish that premise through credible,
+      discoverable evidence or revise the deduction accordingly.
+
+    - If the reviewer acknowledges sufficient deductive
+      complexity but identifies a logical gap, correct the
+      logical gap without redesigning the mystery again.
+
+    - Preserve existing evidence, alibis, characters and
+      deductions that are not affected by the identified issues.
+
+    - Only perform substantial structural changes when
+      targeted corrections cannot resolve the problems.
+
+    - Before returning the repaired case, independently check
+      the complete chain of deductions for unsupported
+      assumptions and alternative explanations.
+
+    - Verify that every essential premise is discoverable
+      through the required evidence.
+
+    REPAIR STRATEGY:
+
+    - Distinguish between minor logical corrections and
+      fundamental mystery design problems.
+
+    - If an explanation overstates what evidence establishes,
+      correct the explanation rather than inventing unsupported facts.
+
+    - If difficulty accuracy has failed, do not merely change
+      wording or add superficial complexity.
+
+    - You may restructure evidence descriptions, suspect knowledge,
+      claimed alibis and related timeline details when necessary
+      to resolve significant logical or difficulty problems.
+
+    - Preserve the original culprit, core motive, victim,
+      setting and central incident.
+
+    - When changing a fact, update every affected field
+      to maintain consistency across the complete mystery.
+
+    DIFFICULTY REPAIR RULES:
+
+    - EASY:
+      Use straightforward deductions and clear evidence.
+      Avoid excessive ambiguity or complicated dependencies.
+
+    - MEDIUM:
+      Require meaningful connections between multiple clues.
+      Include plausible red herrings and contradictions.
+
+    - HARD:
+      Require multiple stages of logical deduction.
+      Include several initially plausible suspect theories.
+      The detective must interpret relationships between
+      evidence rather than simply collect obvious answers.
+      Avoid relying entirely on direct surveillance identification.
+      Use different types of complementary evidence.
+      Include meaningful contradictions that can be resolved
+      through available investigative facts.
+      Ensure required clues make distinct contributions to the deduction.
+      Misleading evidence must be logically explainable.
+      Difficulty must arise from reasoning, not missing information.
+
+    - Every difficulty must remain fair and logically solvable.
+    - Do not make a mystery harder by introducing unsupported assumptions.
+
     PUBLIC INFORMATION RULES:
 
     - Public suspect descriptions must not disclose private secrets.
@@ -85,7 +164,11 @@ export async function repairCase(originalCase: Case, issues: string[], detective
   `;
 
   const response = await openai.responses.create({
-    model: "gpt-4.1-mini",
+    model: "gpt-6.1-terra",
+
+    reasoning: {
+      effort: "medium"
+    },
 
     instructions,
 
@@ -104,7 +187,7 @@ export async function repairCase(originalCase: Case, issues: string[], detective
       }
     },
 
-    max_output_tokens: 6500,
+    max_output_tokens: 12000,
     store: false
   });
 
