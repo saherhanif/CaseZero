@@ -2,7 +2,7 @@ import OpenAI from "openai";
 
 import type { Case, Difficulty } from "../types/case.types";
 
-import { difficultyConfig } from "../data/difficulty.config";
+import { getDifficultyInstructions } from "../data/difficulty.config";
 import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { generateCaseConstraints } from "./caseRandomization.service";
@@ -14,7 +14,6 @@ export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> 
     apiKey: process.env.OPENAI_API_KEY
   });
 
-  const config = difficultyConfig[difficulty];
   const constraints = generateCaseConstraints(difficulty);
 
   const instructions = `
@@ -26,12 +25,7 @@ export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> 
 
     DIFFICULTY CONFIGURATION:
 
-    Difficulty: ${difficulty}
-    Number of suspects: ${config.suspects}
-    Number of evidence items: ${config.evidence}
-    Number of locations: ${config.locations}
-    Number of required clues: ${config.requiredEvidence}
-    Complexity: ${config.complexity}
+    ${getDifficultyInstructions(difficulty)}
 
     BACKEND CONSTRAINTS:
 
@@ -110,13 +104,6 @@ export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> 
     - Never reference evidence that does not exist.
     - The explanation must not rely on undiscoverable facts.
 
-    DIFFICULTY RULES:
-
-    - Easy cases should require straightforward deductions.
-    - Medium cases should require connecting multiple facts.
-    - Hard cases should contain more complex contradictions
-      and believable red herrings.
-    - Difficulty must never come from insufficient evidence.
 
     ID RULES:
 
@@ -143,6 +130,14 @@ export async function generateCaseDirect(difficulty: Difficulty): Promise<Case> 
       discovered through suspect interrogation.
 
     FINAL QUALITY CHECK:
+
+    - Every essential logical premise is explicitly supported
+      by discoverable facts.
+    - No plausible alternative explanation remains unresolved.
+    - The actual deduction complexity matches the selected
+      difficulty, independently of the number of clues.
+    - Required evidence forms a logically complete foundation
+      for the solution without depending on optional evidence.
 
     Before returning the case, verify that:
 
