@@ -2,7 +2,7 @@ import OpenAI from "openai";
 
 import type { Case, Difficulty } from "../types/case.types";
 
-import { difficultyConfig } from "../data/difficulty.config";
+import { difficultyConfig, getDifficultyInstructions } from "../data/difficulty.config";
 import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { validateGeneratedCase } from "./caseValidation.service";
@@ -33,12 +33,10 @@ export async function generateCase(difficulty: Difficulty): Promise<Case> {
 
     DIFFICULTY CONFIGURATION:
 
-    Difficulty: ${difficulty}
-    Number of suspects: ${config.suspects}
-    Number of evidence items: ${config.evidence}
-    Number of locations: ${config.locations}
-    Number of required evidence items: ${config.requiredEvidence}
-    Complexity: ${config.complexity}
+    ${getDifficultyInstructions(difficulty)}
+
+    The completed mystery must satisfy these design rules
+    while remaining consistent with the supplied mystery plan.
 
     PLAN EXPANSION RULES:
 

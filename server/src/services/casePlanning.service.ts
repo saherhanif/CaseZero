@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import type { Difficulty } from "../types/case.types";
 import type { CasePlan } from "../types/casePlan.types";
 
-import { difficultyConfig } from "../data/difficulty.config";
+import { difficultyConfig, getDifficultyInstructions } from "../data/difficulty.config";
 import { casePlanSchema } from "../data/caseGeneration.schema";
 import { generateCaseConstraints } from "./caseRandomization.service";
 import { recordAIUsage } from "./aiUsage.service";
@@ -27,11 +27,11 @@ export async function generateCasePlan(difficulty: Difficulty): Promise<CasePlan
 
     DIFFICULTY CONFIGURATION:
 
-    Difficulty: ${difficulty}
-    Number of suspects: ${config.suspects}
-    Total evidence items in the future case: ${config.evidence}
-    Number of required clues: ${config.requiredEvidence}
-    Complexity: ${config.complexity}
+    ${getDifficultyInstructions(difficulty)}
+
+    Apply these design rules when constructing the mystery plan.
+    Establish the logical foundation for the complete case,
+    but return only the information required by the planning schema.
 
     BACKEND-GENERATED CONSTRAINTS:
 

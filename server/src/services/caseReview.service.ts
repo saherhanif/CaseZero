@@ -7,6 +7,7 @@ import { caseReviewCheckNames } from "../types/caseReview.types";
 
 import { caseReviewSchema } from "../data/caseReview.schema";
 import { recordAIUsage } from "./aiUsage.service";
+import { getDifficultyInstructions } from "../data/difficulty.config";
 
 export function evaluateCaseReview(raw: unknown): CaseReview {
   if (!raw || typeof raw !== "object") {
@@ -166,6 +167,22 @@ export async function reviewCase(caseData: Case): Promise<CaseReview> {
     - An unconscious or injured victim alone is insufficient
       for a murder mystery.
 
+      EXPECTED DIFFICULTY SPECIFICATION:
+
+    ${getDifficultyInstructions(caseData.difficulty)}
+
+    DIFFICULTY ASSESSMENT RULES:
+
+    - Evaluate the actual reasoning required to solve the mystery.
+    - Do not assess difficulty solely by the number of suspects,
+      evidence items or locations.
+    - Compare the mystery against the expected difficulty design rules.
+    - Distinguish meaningful deductive complexity from missing information.
+    - Identify specific deficiencies when difficulty accuracy fails.
+    - Do not reject a mystery merely because it uses a different
+      narrative style.
+    - Do not approve an unsolvable mystery simply because it
+      appears sufficiently complex.
     REVIEW RULES:
 
     - Evaluate every quality check independently.

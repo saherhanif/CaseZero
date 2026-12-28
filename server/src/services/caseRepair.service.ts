@@ -7,6 +7,7 @@ import { caseGenerationSchema } from "../data/caseGeneration.schema";
 
 import { validateGeneratedCase } from "./caseValidation.service";
 import { recordAIUsage } from "./aiUsage.service";
+import { getDifficultyInstructions } from "../data/difficulty.config";
 
 export async function repairCase(originalCase: Case, issues: string[], detectiveResult?: DetectiveResult): Promise<Case> {
   if (issues.length === 0 && !detectiveResult) {
@@ -119,31 +120,21 @@ export async function repairCase(originalCase: Case, issues: string[], detective
     - When changing a fact, update every affected field
       to maintain consistency across the complete mystery.
 
+    EXPECTED DIFFICULTY SPECIFICATION:
+
+    ${getDifficultyInstructions(originalCase.difficulty)}
+
     DIFFICULTY REPAIR RULES:
 
-    - EASY:
-      Use straightforward deductions and clear evidence.
-      Avoid excessive ambiguity or complicated dependencies.
-
-    - MEDIUM:
-      Require meaningful connections between multiple clues.
-      Include plausible red herrings and contradictions.
-
-    - HARD:
-      Require multiple stages of logical deduction.
-      Include several initially plausible suspect theories.
-      The detective must interpret relationships between
-      evidence rather than simply collect obvious answers.
-      Avoid relying entirely on direct surveillance identification.
-      Use different types of complementary evidence.
-      Include meaningful contradictions that can be resolved
-      through available investigative facts.
-      Ensure required clues make distinct contributions to the deduction.
-      Misleading evidence must be logically explainable.
-      Difficulty must arise from reasoning, not missing information.
-
+    - Bring the mystery into alignment with the expected
+      difficulty specification.
+    - Preserve appropriate existing deductive complexity.
+    - Do not restructure an already suitable mystery unless
+      necessary to resolve identified issues.
+    - Resolve missing logical premises rather than increasing
+      complexity unnecessarily.
     - Every difficulty must remain fair and logically solvable.
-    - Do not make a mystery harder by introducing unsupported assumptions.
+    - Preserve all backend-selected required evidence IDs.
 
     PUBLIC INFORMATION RULES:
 
