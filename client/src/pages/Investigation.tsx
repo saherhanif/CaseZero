@@ -8,14 +8,15 @@ import InterrogationRoom from "../components/investigation/InterrogationRoom";
 import LocationsTab from "../components/investigation/LocationsTab";
 import LocationRoom from "../components/investigation/LocationRoom";
 import EvidenceTab from "../components/investigation/EvidenceTab";
+import EvidenceBoardTab from "../components/investigation/EvidenceBoardTab";
 import NotebookTab from "../components/investigation/NotebookTab";
 import type { Note } from "../types/note.types";
 import AccusationTab from "../components/investigation/AccusationTab";
 import type { AccusationResponse } from "../types/accusation.types";
 
-import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut } from "lucide-react";
+import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut, Network } from "lucide-react";
 
-type InvestigationTab = "overview" | "suspects" | "locations" | "evidence" | "notebook" | "accusation";
+type InvestigationTab = "overview" | "suspects" | "locations" | "evidence" | "board" | "notebook" | "accusation";
 
 const menuItems = [
   {
@@ -37,6 +38,11 @@ const menuItems = [
     id: "evidence",
     label: "Evidence",
     icon: Fingerprint
+  },
+  {
+    id: "board",
+    label: "Evidence Board",
+    icon: Network
   },
   {
     id: "notebook",
@@ -278,6 +284,7 @@ function Investigation() {
             ))}
 
           {activeTab === "evidence" && <EvidenceTab game={game} />}
+          {activeTab === "board" && <EvidenceBoardTab key={game.gameId} game={game} />}
           {activeTab === "notebook" && <NotebookTab game={game} onNotesUpdated={handleNotesUpdated} />}
           {activeTab === "accusation" && <AccusationTab game={game} onAccusationSubmitted={handleAccusationSubmitted} />}
         </section>
