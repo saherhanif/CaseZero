@@ -13,6 +13,9 @@ import NotebookTab from "../components/investigation/NotebookTab";
 import type { Note } from "../types/note.types";
 import AccusationTab from "../components/investigation/AccusationTab";
 import type { AccusationResponse } from "../types/accusation.types";
+import { useNodesState } from "@xyflow/react";
+import type { Viewport } from "@xyflow/react";
+import type { BoardNode } from "../components/investigation/DetectiveBoardCard";
 
 import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut, Network } from "lucide-react";
 
@@ -65,6 +68,12 @@ function Investigation() {
   const [selectedSuspectId, setSelectedSuspectId] = useState<string | null>(null);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [hint, setHint] = useState("");
+  const [boardNodes, setBoardNodes, onBoardNodesChange] = useNodesState<BoardNode>([]);
+  const [boardViewport, setBoardViewport] = useState<Viewport>({
+    x: 20,
+    y: 20,
+    zoom: 0.8
+  });
 
   const handleLocationExplored = useCallback((locationIds: string[]) => {
     setGame((previousGame) => {
@@ -137,6 +146,25 @@ function Investigation() {
         const data = await getGame(gameId);
 
         setGame(data);
+        setBoardNodes([
+          {
+            id: "victim",
+            type: "detective",
+            position: { x: 30, y: 30 },
+            data: {
+              kind: "victim",
+              title: data.case.victim.name,
+              subtitle: data.case.victim.occupation
+            },
+            deletable: false
+          }
+        ]);
+
+        setBoardViewport({
+          x: 20,
+          y: 20,
+          zoom: 0.8
+        });
       } catch (error) {
         setError(error instanceof Error ? error.message : "Failed to load investigation");
       } finally {
@@ -145,7 +173,7 @@ function Investigation() {
     }
 
     loadGame();
-  }, [gameId]);
+  }, [gameId, , setBoardNodes]);
 
   if (loading) {
     return <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">LOADING INVESTIGATION...</div>;
@@ -284,7 +312,17 @@ function Investigation() {
             ))}
 
           {activeTab === "evidence" && <EvidenceTab game={game} />}
-          {activeTab === "board" && <EvidenceBoardTab key={game.gameId} game={game} />}
+          {activeTab === "board" && (
+            <EvidenceBoardTab
+              key={game.gameId}
+              game={game}
+              nodes={boardNodes}
+              setNodes={setBoardNodes}
+              onNodesChange={onBoardNodesChange}
+              viewport={boardViewport}
+              onViewportChange={setBoardViewport}
+            />
+          )}
           {activeTab === "notebook" && <NotebookTab game={game} onNotesUpdated={handleNotesUpdated} />}
           {activeTab === "accusation" && <AccusationTab game={game} onAccusationSubmitted={handleAccusationSubmitted} />}
         </section>

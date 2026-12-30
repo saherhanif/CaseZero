@@ -1,43 +1,29 @@
-import { ReactFlow, Background, Controls, MiniMap, useNodesState } from "@xyflow/react";
-import type { Node } from "@xyflow/react";
+import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
+import DetectiveBoardCard from "./DetectiveBoardCard";
+import type { BoardNode } from "./DetectiveBoardCard";
 
 import { Pin, PinOff, Users } from "lucide-react";
 
 import type { GameResponse, Suspect } from "../../types/game.types";
 
 import "@xyflow/react/style.css";
+import type { Dispatch, SetStateAction } from "react";
+import type { OnNodesChange, Viewport } from "@xyflow/react";
 
 interface EvidenceBoardTabProps {
   game: GameResponse;
+  nodes: BoardNode[];
+  setNodes: Dispatch<SetStateAction<BoardNode[]>>;
+  onNodesChange: OnNodesChange<BoardNode>;
+  viewport: Viewport;
+  onViewportChange: (viewport: Viewport) => void;
 }
 
-const suspectCardStyle = {
-  background: "#18181b",
-  color: "#ffffff",
-  border: "1px solid #52525b",
-  borderRadius: "8px",
-  padding: "16px",
-  width: 210,
-  whiteSpace: "pre-line" as const
+const nodeTypes = {
+  detective: DetectiveBoardCard
 };
 
-function EvidenceBoardTab({ game }: EvidenceBoardTabProps) {
-  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([
-    {
-      id: "victim",
-      position: { x: 30, y: 30 },
-      data: {
-        label: `VICTIM\n${game.case.victim.name}\n${game.case.victim.occupation}`
-      },
-      deletable: false,
-      style: {
-        ...suspectCardStyle,
-        border: "2px solid #dc2626",
-        background: "#450a0a"
-      }
-    }
-  ]);
-
+function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onViewportChange }: EvidenceBoardTabProps) {
   function toggleSuspect(suspect: Suspect) {
     const nodeId = `suspect-${suspect.id}`;
 
@@ -54,14 +40,16 @@ function EvidenceBoardTab({ game }: EvidenceBoardTabProps) {
         ...previousNodes,
         {
           id: nodeId,
+          type: "detective",
           position: {
             x: 290 + (index % 2) * 250,
             y: 30 + Math.floor(index / 2) * 140
           },
           data: {
-            label: `${suspect.name}\n${suspect.occupation}`
-          },
-          style: suspectCardStyle
+            kind: "suspect",
+            title: suspect.name,
+            subtitle: suspect.occupation
+          }
         }
       ];
     });
@@ -110,12 +98,14 @@ function EvidenceBoardTab({ game }: EvidenceBoardTabProps) {
         {/* Interactive board */}
         <div className="flex-1 min-w-0 h-[600px] bg-zinc-950">
           <ReactFlow
+            nodeTypes={nodeTypes}
             nodes={nodes}
             edges={[]}
             onNodesChange={onNodesChange}
             nodesConnectable={false}
             className="dark"
-            defaultViewport={{ x: 20, y: 20, zoom: 0.8 }}
+            defaultViewport={viewport}
+            onMoveEnd={(_, updatedViewport) => onViewportChange(updatedViewport)}
             minZoom={0.2}
             maxZoom={2}>
             <Background color="#3f3f46" gap={24} size={1} />
