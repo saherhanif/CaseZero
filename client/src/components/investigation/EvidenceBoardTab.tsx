@@ -1,14 +1,20 @@
+import { useEffect, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
+
 import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
+import type { OnNodesChange, Viewport } from "@xyflow/react";
+
+import { Pin, PinOff, Users, Fingerprint, MapPin, NotebookPen, LoaderCircle } from "lucide-react";
+
 import DetectiveBoardCard from "./DetectiveBoardCard";
-import type { BoardNode } from "./DetectiveBoardCard";
+import type { BoardNode, BoardCardData } from "./DetectiveBoardCard";
 
-import { Pin, PinOff, Users } from "lucide-react";
+import type { GameResponse } from "../../types/game.types";
+import type { Evidence } from "../../types/evidence.types";
 
-import type { GameResponse, Suspect } from "../../types/game.types";
+import { getCollectedEvidence } from "../../services/evidence.service";
 
 import "@xyflow/react/style.css";
-import type { Dispatch, SetStateAction } from "react";
-import type { OnNodesChange, Viewport } from "@xyflow/react";
 
 interface EvidenceBoardTabProps {
   game: GameResponse;
@@ -19,37 +25,209 @@ interface EvidenceBoardTabProps {
   onViewportChange: (viewport: Viewport) => void;
 }
 
+interface BoardItem {
+  id: string;
+  data: BoardCardData;
+}
+
 const nodeTypes = {
   detective: DetectiveBoardCard
 };
 
-function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onViewportChange }: EvidenceBoardTabProps) {
-  function toggleSuspect(suspect: Suspect) {
-    const nodeId = `suspect-${suspect.id}`;
+const nodeColors = {
+  victim: "#dc2626",
+  suspect: "#eab308",
+  evidence: "#22c55e",
+  location: "#3b82f6",
+  note: "#a855f7"
+};
 
+function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onViewportChange }: EvidenceBoardTabProps) {
+  const [collectedEvidence, setCollectedEvidence] = useState<Evidence[]>([]);
+  const [loadingEvidence, setLoadingEvidence] = useState(true);
+  const [evidenceError, setEvidenceError] = useState("");
+
+  // Load collected evidence
+  useEffect(() => {
+    let active = true;
+
+    async function loadEvidence() {
+      try {
+        setLoadingEvidence(true);
+        setEvidenceError("");
+
+        const inventory = await getCollectedEvidence(game.gameId);
+
+        if (!active) return;
+
+        setCollectedEvidence(inventory.evidence);
+      } catch (error) {
+        if (!active) return;
+
+        setEvidenceError(error instanceof Error ? error.message : "Failed to load evidence");
+      } finally {
+        if (active) setLoadingEvidence(false);
+      }
+    }
+
+    loadEvidence();
+
+    return () => {
+      active = false;
+    };
+  }, [game.gameId, game.discoveredEvidenceIds]);
+
+  // Synchronize pinned notes when notebook entries are edited or deleted
+  useEffect(() => {
     setNodes((previousNodes) => {
-      const alreadyPinned = previousNodes.some((node) => node.id === nodeId);
+      let changed = false;
+
+      const updatedNodes = previousNodes.flatMap((node) => {
+        if (node.data.kind !== "note") {
+          return [node];
+        }
+
+        const note = game.notes.find((item) => `note-${item.id}` === node.id);
+
+        if (!note) {
+          changed = true;
+
+          return [];
+        }
+
+        if (node.data.description !== note.content) {
+          changed = true;
+
+          return [
+            {
+              ...node,
+              data: {
+                ...node.data,
+                description: note.content
+              }
+            }
+          ];
+        }
+
+        return [node];
+      });
+
+      return changed ? updatedNodes : previousNodes;
+    });
+  }, [game.notes, setNodes]);
+
+  // Prepare suspect cards
+  const suspectItems: BoardItem[] = game.case.suspects.map((suspect) => ({
+    id: `suspect-${suspect.id}`,
+    data: {
+      kind: "suspect",
+      title: suspect.name,
+      subtitle: suspect.occupation
+    }
+  }));
+
+  // Prepare collected evidence cards
+  const evidenceItems: BoardItem[] = collectedEvidence
+    .filter((evidence) => game.discoveredEvidenceIds.includes(evidence.id))
+    .map((evidence) => ({
+      id: `evidence-${evidence.id}`,
+      data: {
+        kind: "evidence",
+        title: evidence.name,
+        subtitle: game.case.locations.find((location) => location.id === evidence.locationId)?.name,
+        description: evidence.description
+      }
+    }));
+
+  // Prepare explored location cards
+  const locationItems: BoardItem[] = game.case.locations
+    .filter((location) => game.visitedLocationIds.includes(location.id))
+    .map((location) => ({
+      id: `location-${location.id}`,
+      data: {
+        kind: "location",
+        title: location.name,
+        description: location.description
+      }
+    }));
+
+  // Prepare detective note cards
+  const noteItems: BoardItem[] = game.notes.map((note) => ({
+    id: `note-${note.id}`,
+    data: {
+      kind: "note",
+      title: "Detective Note",
+      description: note.content
+    }
+  }));
+
+  const sections = [
+    {
+      id: "suspects",
+      title: "Suspects",
+      icon: Users,
+      color: "text-yellow-500",
+      items: suspectItems,
+      emptyMessage: "No suspects available."
+    },
+    {
+      id: "evidence",
+      title: "Collected Evidence",
+      icon: Fingerprint,
+      color: "text-green-500",
+      items: evidenceItems,
+      emptyMessage: "No evidence collected yet."
+    },
+    {
+      id: "locations",
+      title: "Explored Locations",
+      icon: MapPin,
+      color: "text-blue-500",
+      items: locationItems,
+      emptyMessage: "No locations explored yet."
+    },
+    {
+      id: "notes",
+      title: "Detective Notes",
+      icon: NotebookPen,
+      color: "text-purple-500",
+      items: noteItems,
+      emptyMessage: "No detective notes yet."
+    }
+  ];
+
+  function toggleCard(item: BoardItem) {
+    setNodes((previousNodes) => {
+      const alreadyPinned = previousNodes.some((node) => node.id === item.id);
 
       if (alreadyPinned) {
-        return previousNodes.filter((node) => node.id !== nodeId);
+        return previousNodes.filter((node) => node.id !== item.id);
       }
 
-      const index = game.case.suspects.findIndex((item) => item.id === suspect.id);
+      // Find an available starting position
+      let slot = 0;
+
+      function getPosition(index: number) {
+        return {
+          x: 290 + (index % 2) * 260,
+          y: 30 + Math.floor(index / 2) * 240
+        };
+      }
+
+      let position = getPosition(slot);
+
+      while (previousNodes.some((node) => Math.abs(node.position.x - position.x) < 240 && Math.abs(node.position.y - position.y) < 220)) {
+        slot++;
+        position = getPosition(slot);
+      }
 
       return [
         ...previousNodes,
         {
-          id: nodeId,
+          id: item.id,
           type: "detective",
-          position: {
-            x: 290 + (index % 2) * 250,
-            y: 30 + Math.floor(index / 2) * 140
-          },
-          data: {
-            kind: "suspect",
-            title: suspect.name,
-            subtitle: suspect.occupation
-          }
+          position,
+          data: item.data
         }
       ];
     });
@@ -58,41 +236,64 @@ function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onVi
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <p className="text-sm text-zinc-400">Organize your investigation by pinning suspects to the board.</p>
+        <p className="text-sm text-zinc-400">Pin suspects, evidence, locations and notes to organize your investigation.</p>
 
         <span className="text-xs text-zinc-500">{nodes.length} pinned cards</span>
       </div>
 
       <div className="flex flex-col lg:flex-row border border-zinc-800 rounded-xl overflow-hidden">
-        {/* Available suspects */}
-        <aside className="lg:w-64 shrink-0 bg-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-800 p-4">
-          <div className="flex items-center gap-2 mb-4">
-            <Users size={18} className="text-red-500" />
-            <h3 className="text-sm font-bold uppercase">Suspects</h3>
-          </div>
+        {/* Available cards */}
+        <aside className="lg:w-64 shrink-0 bg-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-800 max-h-[600px] overflow-y-auto">
+          {sections.map((section) => {
+            const Icon = section.icon;
 
-          <div className="space-y-3">
-            {game.case.suspects.map((suspect) => {
-              const isPinned = nodes.some((node) => node.id === `suspect-${suspect.id}`);
+            return (
+              <details key={section.id} open className="border-b border-zinc-800 p-4">
+                <summary className="flex items-center gap-2 cursor-pointer list-none">
+                  <Icon size={17} className={section.color} />
 
-              return (
-                <button
-                  key={suspect.id}
-                  onClick={() => toggleSuspect(suspect)}
-                  aria-pressed={isPinned}
-                  className={`w-full flex items-center justify-between gap-3 p-3 rounded-lg border text-left cursor-pointer transition-colors ${
-                    isPinned ? "bg-red-950/30 border-red-900" : "bg-zinc-950 border-zinc-800 hover:border-zinc-600"
-                  }`}>
-                  <div>
-                    <p className="text-sm font-semibold">{suspect.name}</p>
-                    <p className="text-xs text-zinc-500 mt-1">{suspect.occupation}</p>
-                  </div>
+                  <h3 className="text-xs font-bold uppercase">{section.title}</h3>
 
-                  {isPinned ? <PinOff size={16} className="shrink-0 text-red-500" /> : <Pin size={16} className="shrink-0 text-zinc-500" />}
-                </button>
-              );
-            })}
-          </div>
+                  <span className="ml-auto text-xs text-zinc-500">{section.items.length}</span>
+                </summary>
+
+                <div className="space-y-2 mt-4">
+                  {section.id === "evidence" && loadingEvidence ? (
+                    <div className="flex items-center gap-2 text-xs text-zinc-400">
+                      <LoaderCircle size={16} className="animate-spin text-red-500" />
+                      Loading evidence...
+                    </div>
+                  ) : section.id === "evidence" && evidenceError ? (
+                    <p className="text-xs text-red-500">{evidenceError}</p>
+                  ) : section.items.length === 0 ? (
+                    <p className="text-xs text-zinc-500">{section.emptyMessage}</p>
+                  ) : (
+                    section.items.map((item) => {
+                      const isPinned = nodes.some((node) => node.id === item.id);
+
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => toggleCard(item)}
+                          aria-pressed={isPinned}
+                          className={`w-full flex items-center justify-between gap-3 p-3 rounded-lg border text-left cursor-pointer transition-colors ${
+                            isPinned ? "bg-red-950/30 border-red-900" : "bg-zinc-950 border-zinc-800 hover:border-zinc-600"
+                          }`}>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold break-words">{item.data.kind === "note" ? item.data.description : item.data.title}</p>
+
+                            {item.data.subtitle && <p className="text-xs text-zinc-500 mt-1">{item.data.subtitle}</p>}
+                          </div>
+
+                          {isPinned ? <PinOff size={16} className="shrink-0 text-red-500" /> : <Pin size={16} className="shrink-0 text-zinc-500" />}
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              </details>
+            );
+          })}
         </aside>
 
         {/* Interactive board */}
@@ -112,7 +313,7 @@ function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onVi
 
             <Controls />
 
-            <MiniMap nodeColor={(node) => (node.id === "victim" ? "#dc2626" : "#71717a")} />
+            <MiniMap<BoardNode> nodeColor={(node) => nodeColors[node.data.kind]} />
           </ReactFlow>
         </div>
       </div>

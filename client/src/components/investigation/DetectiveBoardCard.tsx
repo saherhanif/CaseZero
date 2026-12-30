@@ -65,7 +65,11 @@ function DetectiveBoardCard({ data, selected }: NodeProps<BoardNode>) {
 
         {data.subtitle && <p className="text-xs text-zinc-400 mt-2">{data.subtitle}</p>}
 
-        {data.description && <p className="text-xs text-zinc-500 mt-3 leading-relaxed">{data.description}</p>}
+        {data.description && (
+          <p className="text-xs text-zinc-400 mt-3 leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap break-words nodrag nowheel">
+            {data.description}
+          </p>
+        )}
       </div>
     </div>
   );
