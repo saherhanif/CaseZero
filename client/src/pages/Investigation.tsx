@@ -13,8 +13,8 @@ import NotebookTab from "../components/investigation/NotebookTab";
 import type { Note } from "../types/note.types";
 import AccusationTab from "../components/investigation/AccusationTab";
 import type { AccusationResponse } from "../types/accusation.types";
-import { useNodesState } from "@xyflow/react";
-import type { Viewport } from "@xyflow/react";
+import { useNodesState, useEdgesState, addEdge } from "@xyflow/react";
+import type { Viewport, Edge, Connection } from "@xyflow/react";
 import type { BoardNode } from "../components/investigation/DetectiveBoardCard";
 
 import { Fingerprint, LayoutDashboard, Users, MapPin, NotebookPen, Gavel, LogOut, Network } from "lucide-react";
@@ -69,6 +69,7 @@ function Investigation() {
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const [hint, setHint] = useState("");
   const [boardNodes, setBoardNodes, onBoardNodesChange] = useNodesState<BoardNode>([]);
+  const [boardEdges, setBoardEdges, onBoardEdgesChange] = useEdgesState<Edge>([]);
   const [boardViewport, setBoardViewport] = useState<Viewport>({
     x: 20,
     y: 20,
@@ -133,6 +134,41 @@ function Investigation() {
     });
   }, []);
 
+  const handleBoardConnect = useCallback(
+    (connection: Connection) => {
+      // Prevent connections from a card to itself
+      if (connection.source === connection.target) {
+        return;
+      }
+
+      setBoardEdges((previousEdges) => {
+        // Prevent duplicate connections in either direction
+        const alreadyConnected = previousEdges.some(
+          (edge) =>
+            (edge.source === connection.source && edge.target === connection.target) ||
+            (edge.source === connection.target && edge.target === connection.source)
+        );
+
+        if (alreadyConnected) {
+          return previousEdges;
+        }
+
+        return addEdge(
+          {
+            ...connection,
+            type: "straight",
+            style: {
+              stroke: "#dc2626",
+              strokeWidth: 2
+            }
+          },
+          previousEdges
+        );
+      });
+    },
+    [setBoardEdges]
+  );
+
   useEffect(() => {
     async function loadGame() {
       try {
@@ -160,6 +196,8 @@ function Investigation() {
           }
         ]);
 
+        setBoardEdges([]);
+
         setBoardViewport({
           x: 20,
           y: 20,
@@ -173,7 +211,17 @@ function Investigation() {
     }
 
     loadGame();
-  }, [gameId, , setBoardNodes]);
+  }, [gameId, setBoardNodes, setBoardEdges]);
+
+  useEffect(() => {
+    const nodeIds = new Set(boardNodes.map((node) => node.id));
+
+    setBoardEdges((previousEdges) => {
+      const validEdges = previousEdges.filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target));
+
+      return validEdges.length === previousEdges.length ? previousEdges : validEdges;
+    });
+  }, [boardNodes, setBoardEdges]);
 
   if (loading) {
     return <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center">LOADING INVESTIGATION...</div>;
@@ -319,6 +367,9 @@ function Investigation() {
               nodes={boardNodes}
               setNodes={setBoardNodes}
               onNodesChange={onBoardNodesChange}
+              edges={boardEdges}
+              onEdgesChange={onBoardEdgesChange}
+              onConnect={handleBoardConnect}
               viewport={boardViewport}
               onViewportChange={setBoardViewport}
             />

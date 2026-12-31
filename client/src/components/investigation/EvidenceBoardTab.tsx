@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
-import type { OnNodesChange, Viewport } from "@xyflow/react";
-
+import type { OnNodesChange, OnEdgesChange, OnConnect, Viewport, Edge } from "@xyflow/react";
 import { Pin, PinOff, Users, Fingerprint, MapPin, NotebookPen, LoaderCircle } from "lucide-react";
 
 import DetectiveBoardCard from "./DetectiveBoardCard";
@@ -23,6 +22,9 @@ interface EvidenceBoardTabProps {
   onNodesChange: OnNodesChange<BoardNode>;
   viewport: Viewport;
   onViewportChange: (viewport: Viewport) => void;
+  edges: Edge[];
+  onEdgesChange: OnEdgesChange<Edge>;
+  onConnect: OnConnect;
 }
 
 interface BoardItem {
@@ -42,7 +44,17 @@ const nodeColors = {
   note: "#a855f7"
 };
 
-function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onViewportChange }: EvidenceBoardTabProps) {
+function EvidenceBoardTab({
+  game,
+  nodes,
+  setNodes,
+  onNodesChange,
+  edges,
+  onEdgesChange,
+  onConnect,
+  viewport,
+  onViewportChange
+}: EvidenceBoardTabProps) {
   const [collectedEvidence, setCollectedEvidence] = useState<Evidence[]>([]);
   const [loadingEvidence, setLoadingEvidence] = useState(true);
   const [evidenceError, setEvidenceError] = useState("");
@@ -301,9 +313,16 @@ function EvidenceBoardTab({ game, nodes, setNodes, onNodesChange, viewport, onVi
           <ReactFlow
             nodeTypes={nodeTypes}
             nodes={nodes}
-            edges={[]}
+            edges={edges}
             onNodesChange={onNodesChange}
-            nodesConnectable={false}
+            onEdgesChange={onEdgesChange}
+            onConnect={onConnect}
+            nodesConnectable={true}
+            deleteKeyCode={["Backspace", "Delete"]}
+            connectionLineStyle={{
+              stroke: "#dc2626",
+              strokeWidth: 2
+            }}
             className="dark"
             defaultViewport={viewport}
             onMoveEnd={(_, updatedViewport) => onViewportChange(updatedViewport)}
