@@ -368,6 +368,7 @@ function Investigation() {
               setNodes={setBoardNodes}
               onNodesChange={onBoardNodesChange}
               edges={boardEdges}
+              setEdges={setBoardEdges}
               onEdgesChange={onBoardEdgesChange}
               onConnect={handleBoardConnect}
               viewport={boardViewport}

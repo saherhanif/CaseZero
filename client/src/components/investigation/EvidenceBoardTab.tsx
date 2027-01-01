@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from "react";
 
 import { ReactFlow, Background, Controls, MiniMap } from "@xyflow/react";
 import type { OnNodesChange, OnEdgesChange, OnConnect, Viewport, Edge } from "@xyflow/react";
-import { Pin, PinOff, Users, Fingerprint, MapPin, NotebookPen, LoaderCircle } from "lucide-react";
+import { Pin, PinOff, Users, Fingerprint, MapPin, NotebookPen, LoaderCircle, Trash2 } from "lucide-react";
 
 import DetectiveBoardCard from "./DetectiveBoardCard";
 import type { BoardNode, BoardCardData } from "./DetectiveBoardCard";
@@ -23,6 +23,7 @@ interface EvidenceBoardTabProps {
   viewport: Viewport;
   onViewportChange: (viewport: Viewport) => void;
   edges: Edge[];
+  setEdges: Dispatch<SetStateAction<Edge[]>>;
   onEdgesChange: OnEdgesChange<Edge>;
   onConnect: OnConnect;
 }
@@ -44,12 +45,21 @@ const nodeColors = {
   note: "#a855f7"
 };
 
+const connectionPresets = [
+  { label: "Contradicts", color: "#dc2626" },
+  { label: "Supports", color: "#22c55e" },
+  { label: "Alibi", color: "#3b82f6" },
+  { label: "Motive", color: "#eab308" },
+  { label: "Related", color: "#a855f7" }
+];
+
 function EvidenceBoardTab({
   game,
   nodes,
   setNodes,
   onNodesChange,
   edges,
+  setEdges,
   onEdgesChange,
   onConnect,
   viewport,
@@ -58,6 +68,59 @@ function EvidenceBoardTab({
   const [collectedEvidence, setCollectedEvidence] = useState<Evidence[]>([]);
   const [loadingEvidence, setLoadingEvidence] = useState(true);
   const [evidenceError, setEvidenceError] = useState("");
+  const selectedEdges = edges.filter((edge) => edge.selected);
+
+  const selectedEdge = selectedEdges.length === 1 ? selectedEdges[0] : undefined;
+
+  const selectedLabel = typeof selectedEdge?.label === "string" ? selectedEdge.label : "";
+
+  const selectedColor = typeof selectedEdge?.style?.stroke === "string" ? selectedEdge.style.stroke : "#dc2626";
+
+  function updateConnection(label: string, color: string) {
+    if (!selectedEdge) return;
+
+    setEdges((previousEdges) =>
+      previousEdges.map((edge) =>
+        edge.id === selectedEdge.id
+          ? {
+              ...edge,
+              label,
+              style: {
+                ...edge.style,
+                stroke: color,
+                strokeWidth: 2
+              }
+            }
+          : edge
+      )
+    );
+  }
+
+  function deleteSelectedConnection() {
+    if (!selectedEdge) return;
+
+    setEdges((previousEdges) => previousEdges.filter((edge) => edge.id !== selectedEdge.id));
+  }
+
+  const displayEdges = edges.map((edge): Edge => ({
+    ...edge,
+    style: {
+      ...edge.style,
+      strokeWidth: edge.selected ? 4 : 2
+    },
+    labelStyle: {
+      fill: "#ffffff",
+      fontSize: 11,
+      fontWeight: 600
+    },
+    labelBgStyle: {
+      fill: "#18181b",
+      fillOpacity: 0.95
+    },
+    labelBgPadding: [8, 5],
+    labelBgBorderRadius: 4,
+    interactionWidth: 20
+  }));
 
   // Load collected evidence
   useEffect(() => {
@@ -252,7 +315,77 @@ function EvidenceBoardTab({
 
         <span className="text-xs text-zinc-500">{nodes.length} pinned cards</span>
       </div>
+      {selectedEdge && (
+        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-bold uppercase tracking-wider">Edit Connection</h3>
 
+              <p className="text-xs text-zinc-400 mt-2">
+                {nodes.find((node) => node.id === selectedEdge.source)?.data.title}
+                {" — "}
+                {nodes.find((node) => node.id === selectedEdge.target)?.data.title}
+              </p>
+            </div>
+
+            <button
+              onClick={deleteSelectedConnection}
+              className="flex items-center gap-2 px-3 py-2 bg-red-950/50 border border-red-900 rounded text-xs text-red-400 hover:bg-red-900 cursor-pointer">
+              <Trash2 size={15} />
+              Delete Connection
+            </button>
+          </div>
+
+          {/* Relationship presets */}
+          <div className="flex flex-wrap gap-2">
+            {connectionPresets.map((preset) => (
+              <button
+                key={preset.label}
+                onClick={() => updateConnection(preset.label, preset.color)}
+                style={{
+                  borderColor: preset.color,
+                  color: preset.color
+                }}
+                className="px-3 py-1.5 border rounded-full text-xs font-medium hover:bg-zinc-800 cursor-pointer">
+                {preset.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Custom label and color */}
+          <div className="flex items-end gap-4">
+            <div className="flex-1 min-w-0">
+              <label htmlFor="connection-label" className="block text-xs text-zinc-400 mb-2">
+                Connection Label
+              </label>
+
+              <input
+                id="connection-label"
+                type="text"
+                value={selectedLabel}
+                maxLength={60}
+                onChange={(event) => updateConnection(event.target.value, selectedColor)}
+                placeholder="Describe your theory..."
+                className="w-full bg-zinc-950 border border-zinc-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-red-600"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="connection-color" className="block text-xs text-zinc-400 mb-2">
+                Color
+              </label>
+
+              <input
+                id="connection-color"
+                type="color"
+                value={selectedColor}
+                onChange={(event) => updateConnection(selectedLabel, event.target.value)}
+                className="w-12 h-9 bg-zinc-950 border border-zinc-700 rounded cursor-pointer"
+              />
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex flex-col lg:flex-row border border-zinc-800 rounded-xl overflow-hidden">
         {/* Available cards */}
         <aside className="lg:w-64 shrink-0 bg-zinc-900 border-b lg:border-b-0 lg:border-r border-zinc-800 max-h-[600px] overflow-y-auto">
@@ -313,7 +446,7 @@ function EvidenceBoardTab({
           <ReactFlow
             nodeTypes={nodeTypes}
             nodes={nodes}
-            edges={edges}
+            edges={displayEdges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
